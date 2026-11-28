@@ -68,7 +68,22 @@ News & Events, About Us, Careers · Contact Us.
 **Footer:** the two phones and info@rapid-medical.com · LinkedIn, X, Instagram · Privacy Statement, Terms of Use,
 Compliance Statement, Patents · "© 2026 Rapid Medical™. All rights reserved."
 
+## Client files (attached)
+
+These are the client's real renders and videos. Use any of them, in any way, or none.
+
+- video-hero-brain.mp4: the brand film from the current home page, a glowing holographic brain
+- video-fingerprint.mp4: the "Fingerprint" video for message 2
+- anim-comaneci-expand-compress.gif: COMANECI opening and closing from its handle, transparent background
+- video-drivewire24-handle-loop.mp4: the DRIVEWIRE handle bending the tip
+- render-tigertriever25-vertical.png, render-tigertriever25-landscape.png: TIGERTRIEVER 25, transparent background
+- render-tigertriever-mesh-macro.jpg, render-tigertriever-with-clot.jpg: close-ups
+- render-comaneci-with-catheter.png (transparent), render-comaneci-aneurysm-model.jpg
+- render-drivewire24-coil-dark.jpg, render-drivewire-tip-shapes.png (transparent)
+- bg-accelerate-wires.jpg, bg-rm-wave-lines.png: brand backgrounds
+- logo-rapid-medical.svg, icons/*.svg (brand line icons)
+
 ## Basics
 
-Readable text, works at phone width, motion respects reduced-motion settings, one HTML file. Draw your own visuals or
-use clearly marked placeholders.
+Readable text, works at phone width, motion respects reduced-motion settings, one HTML file. For anything not in the
+files, draw your own visuals or use clearly marked placeholders.
