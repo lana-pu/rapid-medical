@@ -162,6 +162,20 @@ try {
   }
   const specs=[['tissue','Tissue color'],['vessel','Artery color'],['vein','Venous color'],['opacity','Tissue visibility',0,1.2,.01],['rim','Fresnel falloff',.5,5,.05],['scatter','Soft tissue lighting',0,.6,.01],['glow','Vessel emission',0,4,.05],['bloom','Bloom intensity',0,2,.05],['radius','Bloom radius',0,1,.01],['threshold','Bloom threshold',0,1,.01],['speed','Pulse cycle (s)',1,8,.1],['fade','Lower tissue fade',0,1,.01]];
   const inputs=[];
+  const presets={
+    'Reference blue':{tissue:'#376ab8',vessel:'#d593ff',vein:'#7968d5',opacity:.68,rim:2.1,scatter:.22,glow:1.55,bloom:.85,radius:.65,threshold:.3,fade:.45},
+    'Deep indigo':{tissue:'#2448a1',vessel:'#c67eff',vein:'#6677f0',opacity:.58,rim:3.1,scatter:.11,glow:2.2,bloom:1.1,radius:.72,threshold:.4,fade:.6},
+    'Ice blue':{tissue:'#67aaff',vessel:'#d8c4ff',vein:'#669cff',opacity:.72,rim:2.5,scatter:.18,glow:1.4,bloom:.75,radius:.45,threshold:.35,fade:.5},
+    'Emerald biotech':{tissue:'#278b99',vessel:'#a8f578',vein:'#52b9db',opacity:.64,rim:2.5,scatter:.16,glow:1.7,bloom:.85,radius:.55,threshold:.35,fade:.5}
+  };
+  function applySettings(values){
+    for(const [key,,min,max] of specs){
+      const v=values[key];if(min===undefined){if(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))params[key]=v;}
+      else if(typeof v==='number'&&Number.isFinite(v))params[key]=Math.max(min,Math.min(max,v));
+    }
+    for(const {key,input,value} of inputs){input.value=params[key];value.textContent=input.value}
+    refresh();
+  }
   for(const [key,label,min,max,step] of specs){
     const row=document.createElement('label');row.className='param';const caption=document.createElement('span');caption.textContent=label;row.append(caption);
     const input=document.createElement('input');const value=document.createElement('output');
@@ -170,7 +184,20 @@ try {
     input.addEventListener('input',()=>{params[key]=min===undefined?input.value:Number(input.value);value.textContent=input.value;refresh()});
     document.querySelector('#params').append(row);inputs.push({key,input,value});
   }
-  document.querySelector('#reset').onclick=()=>{Object.assign(params,defaults);for(const {key,input,value} of inputs){input.value=params[key];value.textContent=input.value}refresh()};
+  document.querySelector('#reset').onclick=()=>applySettings(defaults);
+  const presetBox=document.createElement('div');presetBox.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0';
+  for(const [name,settings] of Object.entries(presets)){const b=document.createElement('button');b.textContent=name;b.onclick=()=>applySettings({...defaults,...settings});presetBox.append(b)}
+  document.querySelector('#params').before(presetBox);
+  const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:12px';
+  const notice=document.createElement('p');notice.setAttribute('role','status');notice.style.cssText='font-size:12px;color:#aabbd8;min-height:18px';
+  function action(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b);}
+  action('Save settings',()=>{try{localStorage.setItem('rapid-biotech-preset-v1',JSON.stringify(params));notice.textContent='Saved in this browser.'}catch(e){notice.textContent='Browser storage unavailable.'}});
+  action('Restore saved',()=>{try{const data=localStorage.getItem('rapid-biotech-preset-v1');if(!data){notice.textContent='No saved settings.';return}applySettings(JSON.parse(data));notice.textContent='Saved settings restored.'}catch(e){notice.textContent='Could not restore settings.'}});
+  action('Export JSON',()=>{const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,mode,material:params},null,2)],{type:'application/json'}));a.href=url;a.download='rapid-biotech-material.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notice.textContent='Material preset exported.'});
+  const upload=document.createElement('input');upload.type='file';upload.accept='.json,application/json';upload.hidden=true;upload.onchange=async()=>{try{const data=JSON.parse(await upload.files[0].text());applySettings(data.material||data);if(Number.isInteger(data.mode)&&data.mode>=0&&data.mode<4)controls.children[data.mode].click();notice.textContent='Preset imported.'}catch(e){notice.textContent='Invalid preset file.'}upload.value=''};
+  action('Import JSON',()=>upload.click());actions.append(upload);
+  document.querySelector('#reset').after(actions,notice);
+
 
 
   function draw(time) {
