@@ -76,6 +76,7 @@
   --icon-lg: 24px;
   --icon-stroke: 1.6; /* one line width for all line icons and the busy ring */
   --optical-pill: 0.1; /* a pill at a text edge moves outward by this share of its height: its round end looks lighter (DESIGN.md → Группа кнопок) */
+  --badge-h: 24px; /* a static label (tag): lower than any control, so it does not look pressable */
 
   /* ---- Gradients ---- */
   /* the guideline's tri-colour gradient: fills and surfaces, not text on dark (blue end is 2.5:1) */
@@ -165,6 +166,7 @@
   /* ---- Lines, focus, motion ---- */
   --line: 1px;
   --underline-offset: 4px; /* text link: gap between the words and the underline */
+  --line-strong: 2px; /* the mark under the chosen tab */
   --focus-width: 2px;
   --focus-offset: 2px;
   --dur-fast: 200ms; /* hover, focus */
@@ -187,6 +189,9 @@
   --state-hover: color-mix(in srgb, var(--foreground) 5%, transparent); /* light fill on hover */
   --state-fill: color-mix(in srgb, var(--foreground) 9%, transparent); /* fill over video and scenes */
   --state-fill-hover: color-mix(in srgb, var(--foreground) 14%, transparent);
+  --selected-bg: color-mix(in srgb, var(--accent) 16%, transparent); /* the chosen chip or pill */
+  --selected-border: var(--accent);
+  --selected-fg: var(--foreground);
 }
 
 /* The dark field: the main look of the new design. Existing roles get new values, markup stays. */
