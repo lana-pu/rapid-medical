@@ -104,14 +104,17 @@ try {
   orbit.enableZoom = false;
   orbit.enablePan = false;
 
+  scene.add(camera);
+  const keyDirection = new T.Vector3(-0.53, 0.8, 0.29).normalize();
   scene.add(new T.HemisphereLight(0xc3baff, 0x170933, 1.15));
   for (const [color, intensity, position] of [
-    [0x9ec9ff, 2.4, [0, 6, 5]],
-    [0x746dff, 2.0, [-4, 3, -5]],
+    [0x9ec9ff, 2.25, keyDirection],
+    [0x8077dc, 1.15, new T.Vector3(0.65, 0.22, -0.65)],
   ]) {
     const light = new T.DirectionalLight(color, intensity);
-    light.position.set(...position);
-    scene.add(light);
+    light.position.copy(position);
+    light.target = camera;
+    camera.add(light);
   }
 
   const root = new T.Group();
@@ -122,6 +125,21 @@ try {
   const loader = new GLTFLoader().setDRACOLoader(draco);
   const clipPlane = new T.Plane(new T.Vector3(0, 1, 0), .85);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const rotation = document.querySelector('#rotation');
+  let rotate = !reducedMotion.matches;
+  let previousFrame = 0;
+  orbit.autoRotateSpeed = .36;
+
+  function setRotation(enabled) {
+    rotate = enabled;
+    rotation.setAttribute('aria-pressed', String(enabled));
+    invalidate();
+  }
+
+  rotation.addEventListener('click', () => setRotation(!rotate));
+  orbit.addEventListener('start', () => setRotation(false));
+  rotation.setAttribute('aria-pressed', String(rotate));
+
   const sweep = { value: -4 };
   const pulseGain = { value: 0 };
   const emissionOnly = { value: false };
@@ -138,9 +156,8 @@ try {
   const ghost = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: T.AdditiveBlending,
     premultipliedAlpha: true,
-    uniforms: { tissueLook: { value: new T.Vector3() }, emissionOnly },
+    uniforms: { tissueLook: { value: new T.Vector3() }, keyDirection: { value: keyDirection }, emissionOnly },
     vertexShader: `
       varying vec3 normalView;
       varying vec3 directionView;
@@ -158,6 +175,7 @@ try {
       varying vec3 directionView;
       varying vec3 tissuePoint;
       uniform vec3 tissueLook;
+      uniform vec3 keyDirection;
       uniform bool emissionOnly;
 
       float grain(vec3 point) {
@@ -175,7 +193,7 @@ try {
         vec3 normal = normalize(normalView);
         float facing = clamp(dot(normal, normalize(directionView)), 0.0, 1.0);
         float rim = pow(1.0 - facing, 2.15);
-        float key = max(dot(normal, normalize(vec3(-0.53, 0.8, 0.29))), 0.0);
+        float key = max(dot(normal, keyDirection), 0.0);
         float transmission = exp(-tissueLook.z * (0.25 + 2.2 * facing));
         float detail = grain(tissuePoint * 27.0 + grain(tissuePoint * 8.0) * 2.0);
         float textureLight = 0.025 * smoothstep(0.48, 0.59, detail) * (0.35 + 0.65 * key);
@@ -187,7 +205,9 @@ try {
           float silhouette = pow(1.0 - facing, 3.0) * (0.25 + 0.75 * key);
           gl_FragColor = vec4(vec3(0.08, 0.30, 0.95) * silhouette * 0.72, silhouette);
         } else {
-          gl_FragColor = vec4(color * opacity, opacity);
+          // A shallow blue coating absorbs a little of the light behind it.
+          float coverage = clamp(0.055 + body * 0.72 + edgeLight * 0.42, 0.0, 0.48);
+          gl_FragColor = vec4(color * opacity * 0.72, coverage);
         }
       }
     `,
@@ -196,7 +216,7 @@ try {
   function vesselMaterial(color, emission, highlight, coreStrength) {
     const material = new T.MeshStandardMaterial({
       color, emissive: emission, emissiveIntensity: .12,
-      roughness: .36, metalness: .19, clippingPlanes: [clipPlane],
+      roughness: .45, metalness: .08, clippingPlanes: [clipPlane],
     });
     material.customProgramCacheKey = () => String(highlight);
     material.onBeforeCompile = shader => {
@@ -233,7 +253,9 @@ try {
         if (emissionOnly) {
           outgoingLight = totalEmissiveRadiance;
         } else {
-          outgoingLight = mix(outgoingLight, totalEmissiveRadiance, vesselFocus * 0.53);
+          vec3 coolEdge = vec3(0.045, 0.105, 0.27) * pow(1.0 - face, 2.2);
+          outgoingLight = mix(outgoingLight, totalEmissiveRadiance, vesselFocus * 0.58);
+          outgoingLight += coolEdge * mix(0.36, 0.21, vesselFocus);
         }
         #include <opaque_fragment>
       `);
@@ -246,6 +268,10 @@ try {
 
   function draw(time) {
     frame = 0;
+    const delta = previousFrame ? Math.min((time - previousFrame) / 1000, .1) : 0;
+    previousFrame = time;
+    orbit.autoRotate = Boolean(anatomy) && rotate;
+    if (orbit.autoRotate) orbit.update(delta);
     const animated = mode === 3 && !reducedMotion.matches;
     const phase = animated ? ((time - pulseStart) % 3900) / 3900 : 0;
     sweep.value = -1.12 + phase * 2.62;
@@ -258,18 +284,20 @@ try {
       const cameraLayers = camera.layers.mask;
       camera.layers.set(1);
       emissionOnly.value = true;
+      ghost.blending = T.AdditiveBlending;
       renderer.setRenderTarget(emission);
       renderer.render(scene, camera);
       bloom.render(renderer, null, emission, 0, false);
       camera.layers.mask = cameraLayers;
       emissionOnly.value = false;
+      ghost.blending = T.NormalBlending;
     }
     renderer.setRenderTarget(base);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     composite.material.uniforms.glowMix.value = bloomVisible ? [0.72, 1, 1, 0.8][mode] : 0;
     composite.render(renderer);
-    if (anatomy && animated) invalidate();
+    if (anatomy && (animated || rotate)) invalidate();
   }
 
   function invalidate() {
@@ -373,7 +401,10 @@ try {
   }).observe(canvas);
 
   orbit.addEventListener('change', invalidate);
-  reducedMotion.addEventListener('change', updateView);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) setRotation(false);
+    updateView();
+  });
   document.querySelector('#file').addEventListener('change', async event => {
     if (!event.target.files[0]) return;
     const url = URL.createObjectURL(event.target.files[0]);

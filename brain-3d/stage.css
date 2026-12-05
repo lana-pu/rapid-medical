@@ -162,6 +162,18 @@ footer {
 
 a { color: inherit; }
 
+.view-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#rotation {
+  min-height: 36px;
+  padding: 5px 9px;
+  font-size: .73rem;
+}
+
 #status, #fallback {
   position: absolute;
   inset: 50% 12px auto;

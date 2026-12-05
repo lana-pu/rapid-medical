@@ -55,6 +55,16 @@ try {
     const canvas = page.locator('#view');
     assert.equal(await modeButton('X-ray').getAttribute('aria-pressed'), 'true');
     const initialViewport = await canvas.boundingBox();
+    const rotation = page.getByRole('button', { name: 'Auto-rotate' });
+    assert.equal(await rotation.getAttribute('aria-pressed'), 'true');
+    await rotation.evaluate(button => button.click());
+    const beforeRotation = await page.screenshot({ clip: initialViewport, scale: 'css' });
+    await rotation.evaluate(button => button.click());
+    await page.waitForTimeout(1100);
+    await rotation.evaluate(button => button.click());
+    const afterRotation = await page.screenshot({ clip: initialViewport, scale: 'css' });
+    assert.ok(!beforeRotation.equals(afterRotation), 'The camera should auto-rotate');
+    assert.equal(await rotation.getAttribute('aria-pressed'), 'false');
     let pulse;
     for (const [index, mode] of modes.entries()) {
       const button = modeButton(mode);
@@ -62,7 +72,7 @@ try {
       else await button.click();
       assert.equal(await page.locator('#heading').textContent(), mode);
       assert.equal(await button.getAttribute('aria-pressed'), 'true');
-      assert.equal(await page.locator('button[aria-pressed="true"]').count(), 1);
+      assert.equal(await page.locator('#controls button[aria-pressed="true"]').count(), 1);
       await page.waitForTimeout(1000);
       const viewport = await canvas.boundingBox();
       for (const axis of ['x', 'y', 'width', 'height']) {
