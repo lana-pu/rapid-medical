@@ -50,7 +50,7 @@ try {
   orbit.enableZoom = false;
   orbit.enablePan = false;
 
-  scene.add(new T.HemisphereLight(0xc9e1d9, 0x30374c, .58));
+  scene.add(new T.HemisphereLight(0xc9e1d9, 0x3a4855, .76));
   for (const [color, intensity, position] of [
     [0xffe6d2, 2.45, [0, 6, 5]],
     [0x7cead2, 2.6, [-4, 3, -5]],
@@ -79,7 +79,10 @@ try {
     color: 0x9ca9a2, roughness: .48, metalness: .13,
   });
 
-  // Render tissue highlights over opaque vessels without competing depth writes.
+  // After the vessels draw, keep only the foremost tissue for the ghost overlay.
+  const tissueDepth = new T.MeshBasicMaterial({
+    transparent: true, colorWrite: false, depthWrite: true,
+  });
   const ghost = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -103,8 +106,8 @@ try {
         vec3 normal = normalize(normalView);
         float edge = 1.0 - clamp(dot(normal, normalize(directionView)), 0.0, 1.0);
         float light = max(dot(normal, normalize(vec3(-0.4, 0.8, 0.5))), 0.0);
-        float opacity = strength * (0.012 + 0.024 * light + 0.13 * pow(edge, 2.6));
-        gl_FragColor = vec4(0.25, 0.52, 0.55, opacity);
+        float opacity = strength * (0.033 + 0.094 * light + 0.34 * pow(edge, 2.3));
+        gl_FragColor = vec4(0.39, 0.66, 0.65, opacity);
       }
     `,
   });
@@ -153,14 +156,15 @@ try {
 
   updateView = () => {
     if (anatomy) {
-      for (const mesh of anatomy.tissue) {
+      for (const { mesh, depth } of anatomy.tissue) {
         mesh.visible = mode !== 1;
         mesh.material = mode === 0 ? tissue : ghost;
+        depth.visible = mode >= 2;
       }
       for (const mesh of anatomy.vessels) mesh.visible = mode !== 0;
     }
-    ghost.uniforms.strength.value = mode === 3 ? .38 : 1;
-    artery.emissiveIntensity = vein.emissiveIntensity = mode >= 2 ? .27 : .12;
+    ghost.uniforms.strength.value = mode === 3 ? .5 : 1;
+    artery.emissiveIntensity = vein.emissiveIntensity = mode >= 2 ? .56 : .41;
     pulseStart = performance.now();
     invalidate();
   };
@@ -187,7 +191,7 @@ try {
         const layer = category(mesh);
         if (['cortex', 'cerebellum', 'brainstem'].includes(layer)) {
           box.expandByObject(mesh);
-          layers.tissue.push(mesh);
+          layers.tissue.push({ mesh });
         } else if (layer === 'arteries' || layer === 'veins_sinuses') {
           mesh.material = layer === 'arteries' ? artery : vein;
           layers.vessels.push(mesh);
@@ -198,6 +202,14 @@ try {
       if (box.isEmpty() || !layers.vessels.length) throw new Error('No recognised anatomy layers');
       const center = box.getCenter(new T.Vector3());
       const radius = box.getBoundingSphere(new T.Sphere()).radius;
+      for (const layer of layers.tissue) {
+        const { mesh } = layer;
+        const depth = new T.Mesh(mesh.geometry, tissueDepth);
+        depth.renderOrder = 1;
+        mesh.renderOrder = 2;
+        mesh.add(depth);
+        layer.depth = depth;
+      }
       model.position.sub(center);
       root.clear();
       root.add(model);
@@ -237,7 +249,7 @@ try {
       URL.revokeObjectURL(url);
     }
   });
-  await load('https://raw.githubusercontent.com/itayinbarr/brainproject/main/brain-atlas/models/brain.glb');
+  await load('https://raw.githubusercontent.com/itayinbarr/brainproject/2929e94f521a8ddceab26bc100a98dc06b0da060/brain-atlas/models/brain.glb');
 } catch (error) {
   status.textContent = '3D engine failed to start.';
   console.error(error);

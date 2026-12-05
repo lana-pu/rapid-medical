@@ -51,16 +51,44 @@ try {
       return status && (status.textContent === '' || /failed|No recognised/.test(status.textContent));
     }, null, { timeout: 90_000 });
     assert.equal(await page.locator('#status').textContent(), '', errors.join('\n'));
+    const modeButton = mode => page.getByRole('button', { name: mode, exact: true });
+    const canvas = page.locator('#view');
+    let pulse;
     for (const [index, mode] of modes.entries()) {
-      await page.getByRole('button', { name: mode, exact: true }).click();
+      const button = modeButton(mode);
+      if (profile.hasTouch) await button.tap();
+      else await button.click();
       assert.equal(await page.locator('#heading').textContent(), mode);
+      assert.equal(await button.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('button[aria-pressed="true"]').count(), 1);
       await page.waitForTimeout(1000);
-      await page.screenshot({ path: resolve(output, `${name}-${index + 1}.png`), scale: 'css' });
+      pulse = await page.screenshot({ path: resolve(output, `${name}-${index + 1}.png`), scale: 'css' });
     }
-    await page.waitForTimeout(350);
-    await page.screenshot({ path: resolve(output, `${name}-pulse-later.png`), scale: 'css' });
+    await page.waitForTimeout(550);
+    const later = await page.screenshot({
+      path: resolve(output, `${name}-pulse-later.png`), scale: 'css',
+    });
+    assert.ok(!pulse.equals(later), `${name} pulse should visibly animate`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), profile.viewport.width);
-    assert.deepEqual(errors.filter(error => !error.includes('404')), []);
+
+    if (name === 'desktop') {
+      await modeButton(modes[1]).click();
+      const bounds = await canvas.boundingBox();
+      const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+      const clip = { x: center.x - 180, y: center.y - 140, width: 360, height: 280 };
+      const originalPose = await page.screenshot({ clip });
+      await page.mouse.move(center.x, center.y);
+      await page.mouse.down();
+      await page.mouse.move(center.x + 100, center.y + 35, { steps: 4 });
+      await page.mouse.up();
+      const draggedPose = await page.screenshot({ clip });
+      assert.ok(!originalPose.equals(draggedPose), 'Dragging should rotate the brain');
+      await modeButton(modes[2]).click();
+      await modeButton(modes[1]).click();
+      const restoredMode = await page.screenshot({ clip });
+      assert.ok(draggedPose.equals(restoredMode), 'Mode switching should preserve the rotated pose');
+    }
+    assert.deepEqual(errors, []);
     await page.close();
   }
 } finally {
