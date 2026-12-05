@@ -50,11 +50,10 @@ try {
   orbit.enableZoom = false;
   orbit.enablePan = false;
 
-  scene.add(new T.HemisphereLight(0xc9e1d9, 0x3a4855, .76));
+  scene.add(new T.HemisphereLight(0xc3baff, 0x170933, 1.15));
   for (const [color, intensity, position] of [
-    [0xffe6d2, 2.45, [0, 6, 5]],
-    [0x7cead2, 2.6, [-4, 3, -5]],
-    [0x7b9ded, .52, [5, -2, -4]],
+    [0x9ec9ff, 2.4, [0, 6, 5]],
+    [0x746dff, 2.0, [-4, 3, -5]],
   ]) {
     const light = new T.DirectionalLight(color, intensity);
     light.position.set(...position);
@@ -74,10 +73,6 @@ try {
   let frame = 0;
   let pulseStart = 0;
   let request = 0;
-
-  const tissue = new T.MeshStandardMaterial({
-    color: 0x9ca9a2, roughness: .48, metalness: .13,
-  });
 
   // After the vessels draw, keep only the foremost tissue for the ghost overlay.
   const tissueDepth = new T.MeshBasicMaterial({
@@ -106,8 +101,11 @@ try {
         vec3 normal = normalize(normalView);
         float edge = 1.0 - clamp(dot(normal, normalize(directionView)), 0.0, 1.0);
         float light = max(dot(normal, normalize(vec3(-0.4, 0.8, 0.5))), 0.0);
-        float opacity = strength * (0.033 + 0.094 * light + 0.34 * pow(edge, 2.3));
-        gl_FragColor = vec4(0.39, 0.66, 0.65, opacity);
+        float rim = pow(edge, 2.5);
+        float sheen = pow(max(dot(normal, normalize(vec3(-0.65, 0.7, 0.4))), 0.0), 5.0);
+        float opacity = strength * (0.076 + 0.08 * light + 0.57 * rim + 0.08 * sheen);
+        vec3 color = mix(vec3(0.16, 0.3, 0.74), vec3(0.48, 0.75, 1.0), max(rim, sheen));
+        gl_FragColor = vec4(color, opacity);
       }
     `,
   });
@@ -138,8 +136,8 @@ try {
     return material;
   }
 
-  const artery = vesselMaterial(0x74aa53, 0x477923, 0xb7ff75);
-  const vein = vesselMaterial(0x43888e, 0x246976, 0x78edec);
+  const artery = vesselMaterial(0xb778e8, 0x7538bf, 0xffa4ef);
+  const vein = vesselMaterial(0x4c52aa, 0x392693, 0xb995ff);
 
   function draw(time) {
     frame = 0;
@@ -158,13 +156,13 @@ try {
     if (anatomy) {
       for (const { mesh, depth } of anatomy.tissue) {
         mesh.visible = mode !== 1;
-        mesh.material = mode === 0 ? tissue : ghost;
-        depth.visible = mode >= 2;
+        mesh.material = ghost;
+        depth.visible = mode !== 1;
       }
       for (const mesh of anatomy.vessels) mesh.visible = mode !== 0;
     }
-    ghost.uniforms.strength.value = mode === 3 ? .5 : 1;
-    artery.emissiveIntensity = vein.emissiveIntensity = mode >= 2 ? .56 : .41;
+    ghost.uniforms.strength.value = [1.7, 0, 1.25, 1.05][mode];
+    artery.emissiveIntensity = vein.emissiveIntensity = mode >= 2 ? .69 : .48;
     pulseStart = performance.now();
     invalidate();
   };
