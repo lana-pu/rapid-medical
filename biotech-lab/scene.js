@@ -39,6 +39,7 @@ try {
   const { EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js');
   const { RenderPass } = await import('three/addons/postprocessing/RenderPass.js');
   const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
+  const { ShaderPass } = await import('three/addons/postprocessing/ShaderPass.js');
   const { OutputPass } = await import('three/addons/postprocessing/OutputPass.js');
   const canvas = document.querySelector('#view');
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -53,7 +54,16 @@ try {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene,camera));
   const bloom = new UnrealBloomPass(new T.Vector2(1,1), .95, .65, .28);
-  composer.addPass(bloom);
+  const bloomComposer = new EffectComposer(renderer);
+  bloomComposer.renderToScreen = false;
+  bloomComposer.addPass(new RenderPass(scene,camera));
+  bloomComposer.addPass(bloom);
+  const composite = new ShaderPass({
+    uniforms:{tDiffuse:{value:null},bloomTexture:{value:bloomComposer.renderTarget2.texture}},
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform sampler2D tDiffuse; uniform sampler2D bloomTexture; varying vec2 vUv; void main(){vec4 base=texture2D(tDiffuse,vUv);vec3 glow=texture2D(bloomTexture,vUv).rgb;gl_FragColor=vec4(base.rgb+glow,base.a);}'
+  });
+  composer.addPass(composite);
   composer.addPass(new OutputPass());
   const orbit = new OrbitControls(camera, canvas);
   orbit.enableZoom = false;
@@ -79,12 +89,13 @@ try {
   const clipPlane = new T.Plane(new T.Vector3(0, 1, 0), .85);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sweep = { value: -1 };
+  const pulseWidth = {value:.18};
   let anatomy;
   let frame = 0;
   let pulseStart = 0;
   let request = 0;
 
-  const params={tissue:'#376ab8',vessel:'#d593ff',vein:'#7968d5',opacity:.68,rim:2.1,scatter:.22,glow:1.55,bloom:.85,radius:.65,threshold:.3,speed:3.1,fade:.45};
+  const params={tissue:'#376ab8',vessel:'#d593ff',vein:'#7968d5',opacity:.68,rim:2.1,scatter:.22,glow:1.55,bloom:.85,radius:.65,threshold:.3,speed:3.1,fade:.45,depth:.55,tissueBloom:.22,pulseWidth:.18};
   const defaults={...params};
 
   // After the vessels draw, keep only the foremost tissue for the ghost overlay.
@@ -95,7 +106,7 @@ try {
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
-    uniforms: { strength: { value: 1 }, tint:{value:new T.Color(params.tissue)}, power:{value:params.rim}, scatter:{value:params.scatter}, fade:{value:params.fade} },
+    uniforms: { strength: { value: 1 }, tint:{value:new T.Color(params.tissue)}, power:{value:params.rim}, scatter:{value:params.scatter}, fade:{value:params.fade}, opticalDepth:{value:params.depth}, bloomWeight:{value:1} },
     vertexShader: `
       varying vec3 normalView;
       varying vec3 directionView;
@@ -112,7 +123,7 @@ try {
       varying vec3 normalView;
       varying vec3 directionView;
       varying float worldHeight;
-      uniform float strength; uniform vec3 tint; uniform float power; uniform float scatter; uniform float fade;
+      uniform float strength; uniform vec3 tint; uniform float power; uniform float scatter; uniform float fade; uniform float opticalDepth; uniform float bloomWeight;
       void main() {
         vec3 normal = normalize(normalView);
         float edge = 1.0 - clamp(dot(normal, normalize(directionView)), 0.0, 1.0);
@@ -120,8 +131,13 @@ try {
         float rim = pow(edge,power);
         float mask = mix(1.0,smoothstep(-1.28,-.35,worldHeight),fade);
         float opacity = strength * (0.055 + scatter * light + .52 * rim) * mask;
-        vec3 color = tint * (.35 + .9 * light + 2.2 * rim);
-        gl_FragColor = vec4(color, opacity);
+        float facing=clamp(dot(normal,normalize(directionView)),0.,1.);
+        float transmission=exp(-opticalDepth * (0.25 + 2.6*facing));
+        vec3 interior=tint*vec3(.32,.44,.95);
+        vec3 rimTint=mix(tint,vec3(.32,.65,1.0),.55);
+        vec3 color=mix(interior*(.4+light*.7),rimTint*(1.0+1.5*light),rim);
+        color*=mix(.48,1.,transmission);
+        gl_FragColor=vec4(color*bloomWeight, opacity);
       }
     `,
   });
@@ -134,19 +150,22 @@ try {
     material.customProgramCacheKey = () => String(highlight);
     material.onBeforeCompile = shader => {
       shader.uniforms.sweep = sweep;
+      shader.uniforms.pulseWidth = pulseWidth;
       shader.uniforms.pulseColor = { value: new T.Color(highlight) };
-      shader.vertexShader = 'varying float vesselHeight;\n' + shader.vertexShader.replace(
+      shader.vertexShader = 'varying vec3 vesselPosition;\n' + shader.vertexShader.replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nvesselHeight = (modelMatrix * vec4(transformed, 1.0)).y;',
+        '#include <project_vertex>\nvesselPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;',
       );
       shader.fragmentShader = `
         uniform float sweep;
         uniform vec3 pulseColor;
-        varying float vesselHeight;
+        uniform float pulseWidth;
+        varying vec3 vesselPosition;
       ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
-        float band = abs(vesselHeight - sweep);
-        totalEmissiveRadiance += pulseColor * exp(-band * band * 21.0) * 1.15;
+        float distanceFromBase=length((vesselPosition-vec3(0.,-.95,0.))*vec3(.78,1.,.78));
+        float band=abs(distanceFromBase-sweep);
+        totalEmissiveRadiance += pulseColor * exp(-pow(band/max(pulseWidth,.025),2.0)) * 1.8;
       `);
     };
     return material;
@@ -155,12 +174,12 @@ try {
   const artery = vesselMaterial(0xd593ff, 0xd593ff, 0xffddff);
   const vein = vesselMaterial(0x7968d5, 0x7968d5, 0xb9aaff);
   function refresh(){
-    ghost.uniforms.tint.value.set(params.tissue); ghost.uniforms.power.value=params.rim;ghost.uniforms.scatter.value=params.scatter;ghost.uniforms.fade.value=params.fade;
+    ghost.uniforms.tint.value.set(params.tissue); ghost.uniforms.power.value=params.rim;ghost.uniforms.scatter.value=params.scatter;ghost.uniforms.fade.value=params.fade;ghost.uniforms.opticalDepth.value=params.depth;pulseWidth.value=params.pulseWidth;
     artery.color.set(params.vessel);artery.emissive.set(params.vessel);vein.color.set(params.vein);vein.emissive.set(params.vein);
     bloom.strength=params.bloom;bloom.radius=params.radius;bloom.threshold=params.threshold;
     updateView?.();
   }
-  const specs=[['tissue','Tissue color'],['vessel','Artery color'],['vein','Venous color'],['opacity','Tissue visibility',0,1.2,.01],['rim','Fresnel falloff',.5,5,.05],['scatter','Soft tissue lighting',0,.6,.01],['glow','Vessel emission',0,4,.05],['bloom','Bloom intensity',0,2,.05],['radius','Bloom radius',0,1,.01],['threshold','Bloom threshold',0,1,.01],['speed','Pulse cycle (s)',1,8,.1],['fade','Lower tissue fade',0,1,.01]];
+  const specs=[['tissue','Tissue color'],['vessel','Artery color'],['vein','Venous color'],['opacity','Tissue visibility',0,1.2,.01],['rim','Fresnel falloff',.5,5,.05],['scatter','Soft tissue lighting',0,.6,.01],['glow','Vessel emission',0,4,.05],['bloom','Bloom intensity',0,2,.05],['radius','Bloom radius',0,1,.01],['threshold','Bloom threshold',0,1,.01],['speed','Pulse cycle (s)',1,8,.1],['fade','Lower tissue fade',0,1,.01],['depth','Optical depth',0,2,.02],['tissueBloom','Tissue bloom contribution',0,1,.01],['pulseWidth','Pulse band width',.04,.5,.01]];
   const inputs=[];
   const presets={
     'Reference blue':{tissue:'#376ab8',vessel:'#d593ff',vein:'#7968d5',opacity:.68,rim:2.1,scatter:.22,glow:1.55,bloom:.85,radius:.65,threshold:.3,fade:.45},
@@ -203,8 +222,12 @@ try {
   function draw(time) {
     frame = 0;
     sweep.value = mode === 3 && !reducedMotion.matches
-      ? -1.32 + ((time - pulseStart) % (params.speed*1000)) / (params.speed*1000) * 3.05
+      ? ((time - pulseStart) % (params.speed*1000)) / (params.speed*1000) * 3.4
       : -4;
+    ghost.uniforms.bloomWeight.value=params.tissueBloom;
+    bloomComposer.render();
+    ghost.uniforms.bloomWeight.value=1;
+    composite.uniforms.bloomTexture.value=bloomComposer.renderTarget2.texture;
     composer.render();
     if (anatomy && mode === 3 && !reducedMotion.matches) invalidate();
   }
@@ -289,7 +312,7 @@ try {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
-    renderer.setSize(width, height, false); composer.setSize(width,height);
+    renderer.setSize(width, height, false); composer.setSize(width,height); bloomComposer.setSize(width,height);
     camera.aspect = width / height;
     const horizontalLimit = T.MathUtils.radToDeg(2 * Math.atan(.214 / camera.aspect));
     camera.fov = Math.max(29, horizontalLimit);
@@ -311,6 +334,6 @@ try {
   refresh();
   await load('https://raw.githubusercontent.com/itayinbarr/brainproject/2929e94f521a8ddceab26bc100a98dc06b0da060/brain-atlas/models/brain.glb');
 } catch (error) {
-  status.textContent = '3D engine failed to start.';
+  status.textContent = '3D engine failed to start: '+(error.message||String(error));
   console.error(error);
 }
