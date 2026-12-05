@@ -1,3 +1,5 @@
+import { smoothTissue } from './smooth-tissue.js';
+
 const modes = [
   ['Anatomical surface', 'The contours of the cortex, cerebellum and brainstem.'],
   ['Vascular network', 'Cerebral arteries, veins and venous sinuses.'],
@@ -124,6 +126,7 @@ try {
   );
   const loader = new GLTFLoader().setDRACOLoader(draco);
   const clipPlane = new T.Plane(new T.Vector3(0, 1, 0), .85);
+  const vesselBase = { value: -.85 };
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const rotation = document.querySelector('#rotation');
   let rotate = !reducedMotion.matches;
@@ -213,14 +216,18 @@ try {
     `,
   });
 
-  function vesselMaterial(color, emission, highlight, coreStrength) {
+  const fadeLength = .34;
+
+  function vesselMaterial(color, emission, highlight, coreStrength, terminal = false) {
     const material = new T.MeshStandardMaterial({
       color, emissive: emission, emissiveIntensity: .12,
-      roughness: .45, metalness: .08, clippingPlanes: [clipPlane],
+      roughness: .45, metalness: .08, clippingPlanes: [clipPlane], transparent: terminal, depthWrite: !terminal,
     });
-    material.customProgramCacheKey = () => String(highlight);
+    material.customProgramCacheKey = () => `${highlight}-${terminal}`;
     material.onBeforeCompile = shader => {
       shader.uniforms.sweep = sweep;
+      shader.uniforms.vesselBase = vesselBase;
+      shader.uniforms.fadeLength = { value: fadeLength };
       shader.uniforms.pulseGain = pulseGain;
       shader.uniforms.emissionOnly = emissionOnly;
       shader.uniforms.vesselFocus = vesselFocus;
@@ -232,6 +239,8 @@ try {
       );
       shader.fragmentShader = `
         uniform float sweep;
+        uniform float vesselBase;
+        uniform float fadeLength;
         uniform float pulseGain;
         uniform bool emissionOnly;
         uniform float vesselFocus;
@@ -239,7 +248,13 @@ try {
         uniform float coreStrength;
         varying float vesselPosition;
         varying vec3 vesselPoint;
-      ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      ` + shader.fragmentShader.replace('#include <alphahash_fragment>', `
+        float transition = vesselBase + fadeLength;
+        ${terminal
+          ? 'if (vesselPoint.y >= transition) discard; diffuseColor.a *= smoothstep(vesselBase, transition, vesselPoint.y);'
+          : 'if (vesselPoint.y < transition) discard;'}
+        #include <alphahash_fragment>
+      `).replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
         float face = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
         float core = pow(face, mix(5.0, 7.5, vesselFocus));
@@ -263,8 +278,12 @@ try {
     return material;
   }
 
-  const artery = vesselMaterial(0x542a8e, 0x4519a5, 0xff8fc8, .47);
-  const vein = vesselMaterial(0x4f5596, 0x382e71, 0xaba5ff, .12);
+  const arterialFinish = [0x542a8e, 0x4519a5, 0xff8fc8, .47];
+  const venousFinish = [0x4f5596, 0x382e71, 0xaba5ff, .12];
+  const artery = vesselMaterial(...arterialFinish);
+  const vein = vesselMaterial(...venousFinish);
+  const arteryEnd = vesselMaterial(...arterialFinish, true);
+  const veinEnd = vesselMaterial(...venousFinish, true);
 
   function draw(time) {
     frame = 0;
@@ -317,6 +336,8 @@ try {
     vesselFocus.value = mode >= 2 ? 1 : 0;
     artery.emissiveIntensity = look.artery;
     vein.emissiveIntensity = look.vein;
+    arteryEnd.emissiveIntensity = look.artery;
+    veinEnd.emissiveIntensity = look.vein;
     pulseStart = performance.now();
     invalidate();
   };
@@ -355,8 +376,28 @@ try {
       if (box.isEmpty() || !layers.vessels.length) throw new Error('No recognised anatomy layers');
       const center = box.getCenter(new T.Vector3());
       const radius = box.getBoundingSphere(new T.Sphere()).radius;
+      const scale = 1.85 / (radius || 1);
+      // The atlas has neck arteries below the brain. Align their visible extent to the stem.
+      vesselBase.value = (box.min.y - center.y) * scale - .035;
+      clipPlane.constant = -vesselBase.value;
+      const bounds = new T.Box3();
+      for (const mesh of layers.vessels) {
+        if (mesh.isSkinnedMesh) continue;
+        bounds.setFromObject(mesh);
+        const low = (bounds.min.y - center.y) * scale;
+        if (low >= vesselBase.value + fadeLength) continue;
+        const end = new T.Mesh(mesh.geometry, mesh.material === artery ? arteryEnd : veinEnd);
+        end.layers.enable(1);
+        mesh.add(end);
+      }
+      const smoothed = new Map();
       for (const layer of layers.tissue) {
         const { mesh } = layer;
+        if (!mesh.isSkinnedMesh) {
+          const source = mesh.geometry;
+          if (!smoothed.has(source)) smoothed.set(source, smoothTissue(source));
+          mesh.geometry = smoothed.get(source);
+        }
         const depth = new T.Mesh(mesh.geometry, tissueDepth);
         depth.renderOrder = 1;
         mesh.layers.enable(1);
@@ -369,7 +410,7 @@ try {
       model.position.sub(center);
       root.clear();
       root.add(model);
-      root.scale.setScalar(1.85 / (radius || 1));
+      root.scale.setScalar(scale);
       root.rotation.y = Math.PI;
       anatomy = layers;
       updateView();

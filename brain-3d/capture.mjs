@@ -100,7 +100,10 @@ try {
       await page.mouse.up();
       const draggedPose = await page.screenshot({ clip });
       assert.ok(!originalPose.equals(draggedPose), 'Dragging should rotate the brain');
-      await modeButton(modes[2]).click();
+      for (const index of [0, 2]) {
+        await modeButton(modes[index]).click();
+        await page.screenshot({ path: resolve(output, `desktop-turned-${index + 1}.png`) });
+      }
       await modeButton(modes[1]).click();
       const restoredMode = await page.screenshot({ clip });
       assert.ok(draggedPose.equals(restoredMode), 'Mode switching should preserve the rotated pose');
