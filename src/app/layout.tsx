@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { DEMO } from "@/lib/demo";
 import { DemoShell } from "@/components/editor/DemoShell";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`h-full antialiased ${fontVariables}`}>
       <body className="flex min-h-full flex-col">
         {children}
         {DEMO && <DemoShell />}
