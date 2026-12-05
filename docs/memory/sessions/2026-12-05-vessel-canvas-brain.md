@@ -49,3 +49,7 @@ https://claude.ai/artifact/1eA4MMPcEFae62KHVxc5ii) — сначала сеть �
 ## Связанное
 - Предыдущая сессия: 2026-12-04-home-type-scale.md
 - Журнал: `docs/flows/site-pages.md` → «2026-12-05 — сосудистая сетка: …», «v6.38»
+
+## Инструменты (на диске, не в git)
+- Рендер-помощники перенесены из временной папки в `home5/tools/` (`freeze.py`, `zoomv.mjs`, `evc.mjs` — вывод ошибок
+  шейдеров), бэкапы `build_ves.py` по шагам и вставки `v*.txt` — в `home5/_bak-ves/`.
