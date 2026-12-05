@@ -1,0 +1,244 @@
+const modes = [
+  ['Anatomical surface', 'The contours of the cortex, cerebellum and brainstem.'],
+  ['Vascular network', 'Cerebral arteries, veins and venous sinuses.'],
+  ['X-ray', 'Vessels in context with the surrounding anatomy.'],
+  ['Vascular pulse', 'An illustrative light sweep through the vascular network.'],
+];
+
+const status = document.querySelector('#status');
+const heading = document.querySelector('#heading');
+const description = document.querySelector('#desc');
+const controls = document.querySelector('#controls');
+const fallback = document.querySelector('#fallback');
+let mode = 0;
+let updateView;
+
+modes.forEach(([label, detail], index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.setAttribute('aria-pressed', String(index === mode));
+  button.addEventListener('click', () => {
+    mode = index;
+    heading.textContent = label;
+    description.textContent = detail;
+    for (const [position, control] of [...controls.children].entries()) {
+      control.setAttribute('aria-pressed', String(position === index));
+    }
+    updateView?.();
+  });
+  controls.append(button);
+});
+
+try {
+  const T = await import('three');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+
+  const canvas = document.querySelector('#view');
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.localClippingEnabled = true;
+
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(29, 1, .01, 100);
+  camera.position.set(6.6, 1, 3.8);
+  const orbit = new OrbitControls(camera, canvas);
+  orbit.enableZoom = false;
+  orbit.enablePan = false;
+
+  scene.add(new T.HemisphereLight(0xc9e1d9, 0x30374c, .58));
+  for (const [color, intensity, position] of [
+    [0xffe6d2, 2.45, [0, 6, 5]],
+    [0x7cead2, 2.6, [-4, 3, -5]],
+    [0x7b9ded, .52, [5, -2, -4]],
+  ]) {
+    const light = new T.DirectionalLight(color, intensity);
+    light.position.set(...position);
+    scene.add(light);
+  }
+
+  const root = new T.Group();
+  scene.add(root);
+  const draco = new DRACOLoader().setDecoderPath(
+    'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/',
+  );
+  const loader = new GLTFLoader().setDRACOLoader(draco);
+  const clipPlane = new T.Plane(new T.Vector3(0, 1, 0), .85);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const sweep = { value: -1 };
+  let anatomy;
+  let frame = 0;
+  let pulseStart = 0;
+  let request = 0;
+
+  const tissue = new T.MeshStandardMaterial({
+    color: 0x9ca9a2, roughness: .48, metalness: .13,
+  });
+
+  // Render tissue highlights over opaque vessels without competing depth writes.
+  const ghost = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    uniforms: { strength: { value: 1 } },
+    vertexShader: `
+      varying vec3 normalView;
+      varying vec3 directionView;
+      void main() {
+        vec4 point = modelViewMatrix * vec4(position, 1.0);
+        normalView = normalMatrix * normal;
+        directionView = -point.xyz;
+        gl_Position = projectionMatrix * point;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 normalView;
+      varying vec3 directionView;
+      uniform float strength;
+      void main() {
+        vec3 normal = normalize(normalView);
+        float edge = 1.0 - clamp(dot(normal, normalize(directionView)), 0.0, 1.0);
+        float light = max(dot(normal, normalize(vec3(-0.4, 0.8, 0.5))), 0.0);
+        float opacity = strength * (0.012 + 0.024 * light + 0.13 * pow(edge, 2.6));
+        gl_FragColor = vec4(0.25, 0.52, 0.55, opacity);
+      }
+    `,
+  });
+
+  function vesselMaterial(color, emission, highlight) {
+    const material = new T.MeshStandardMaterial({
+      color, emissive: emission, emissiveIntensity: .12,
+      roughness: .36, metalness: .19, clippingPlanes: [clipPlane],
+    });
+    material.customProgramCacheKey = () => String(highlight);
+    material.onBeforeCompile = shader => {
+      shader.uniforms.sweep = sweep;
+      shader.uniforms.pulseColor = { value: new T.Color(highlight) };
+      shader.vertexShader = 'varying float vesselHeight;\n' + shader.vertexShader.replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvesselHeight = (modelMatrix * vec4(transformed, 1.0)).y;',
+      );
+      shader.fragmentShader = `
+        uniform float sweep;
+        uniform vec3 pulseColor;
+        varying float vesselHeight;
+      ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        float band = abs(vesselHeight - sweep);
+        totalEmissiveRadiance += pulseColor * exp(-band * band * 21.0) * 1.15;
+      `);
+    };
+    return material;
+  }
+
+  const artery = vesselMaterial(0x74aa53, 0x477923, 0xb7ff75);
+  const vein = vesselMaterial(0x43888e, 0x246976, 0x78edec);
+
+  function draw(time) {
+    frame = 0;
+    sweep.value = mode === 3 && !reducedMotion.matches
+      ? -1.32 + ((time - pulseStart) % 3100) / 3100 * 3.05
+      : -4;
+    renderer.render(scene, camera);
+    if (anatomy && mode === 3 && !reducedMotion.matches) invalidate();
+  }
+
+  function invalidate() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  updateView = () => {
+    if (anatomy) {
+      for (const mesh of anatomy.tissue) {
+        mesh.visible = mode !== 1;
+        mesh.material = mode === 0 ? tissue : ghost;
+      }
+      for (const mesh of anatomy.vessels) mesh.visible = mode !== 0;
+    }
+    ghost.uniforms.strength.value = mode === 3 ? .38 : 1;
+    artery.emissiveIntensity = vein.emissiveIntensity = mode >= 2 ? .27 : .12;
+    pulseStart = performance.now();
+    invalidate();
+  };
+
+  function category(object) {
+    for (let node = object; node; node = node.parent) {
+      if (node.userData.bx_cat) return node.userData.bx_cat;
+    }
+    return '';
+  }
+
+  async function load(url) {
+    const attempt = ++request;
+    status.textContent = 'Loading anatomy…';
+    fallback.hidden = true;
+    try {
+      const { scene: model } = await loader.loadAsync(url);
+      if (attempt !== request) return;
+      const layers = { tissue: [], vessels: [] };
+      const box = new T.Box3();
+      model.updateMatrixWorld(true);
+      model.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const layer = category(mesh);
+        if (['cortex', 'cerebellum', 'brainstem'].includes(layer)) {
+          box.expandByObject(mesh);
+          layers.tissue.push(mesh);
+        } else if (layer === 'arteries' || layer === 'veins_sinuses') {
+          mesh.material = layer === 'arteries' ? artery : vein;
+          layers.vessels.push(mesh);
+        } else {
+          mesh.visible = false;
+        }
+      });
+      if (box.isEmpty() || !layers.vessels.length) throw new Error('No recognised anatomy layers');
+      const center = box.getCenter(new T.Vector3());
+      const radius = box.getBoundingSphere(new T.Sphere()).radius;
+      model.position.sub(center);
+      root.clear();
+      root.add(model);
+      root.scale.setScalar(1.85 / (radius || 1));
+      root.rotation.y = Math.PI;
+      anatomy = layers;
+      updateView();
+      status.textContent = '';
+    } catch (error) {
+      if (attempt !== request) return;
+      fallback.hidden = false;
+      status.textContent = 'Model load failed. Open a local brain model to try again.';
+      console.error(error);
+    }
+  }
+
+  new ResizeObserver(() => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    const horizontalLimit = T.MathUtils.radToDeg(2 * Math.atan(.214 / camera.aspect));
+    camera.fov = Math.max(29, horizontalLimit);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }).observe(canvas);
+
+  orbit.addEventListener('change', invalidate);
+  reducedMotion.addEventListener('change', updateView);
+  document.querySelector('#file').addEventListener('change', async event => {
+    if (!event.target.files[0]) return;
+    const url = URL.createObjectURL(event.target.files[0]);
+    try {
+      await load(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+  await load('https://raw.githubusercontent.com/itayinbarr/brainproject/main/brain-atlas/models/brain.glb');
+} catch (error) {
+  status.textContent = '3D engine failed to start.';
+  console.error(error);
+}
