@@ -1,0 +1,176 @@
+/*
+ * Foundations of the visual design (docs/DESIGN.md → Foundations). Draft v1, 2026-12-05.
+ *
+ * Nothing here changes the current pages: brand values are new names, and the dark
+ * "field" theme applies only inside [data-theme="field"].
+ *
+ * Sources
+ *   colour    client Brand Guidelines V1.5 (pp. 7, 20, 24, 27, 31); Pantones the guideline
+ *             gives without HEX are taken from the client's Color_Palettes.ai
+ *   spacing   linear.app, measured 2026-12-05 at 1440 and 390 px
+ *   radius    seed.com, measured 2026-12-05 at 1440 and 390 px
+ */
+
+:root {
+  /* ---- Brand colours, as given by the client. Do not adjust. ---- */
+  --rm-green: #6cc24a; /* PMS 360, core brand colour */
+  --rm-green-mid: #009a44; /* PMS 347, also COMANECI green */
+  --rm-green-deep: #046a38; /* PMS 349 */
+  --rm-teal: #279989; /* PMS 7473 */
+  --rm-aqua: #57b6b2; /* PMS 7472, gradient midpoint (Color_Palettes.ai) */
+  --rm-blue: #005776; /* PMS 7701 */
+  --rm-slate: #333f48; /* PMS 432, text on light */
+  --rm-gray: #97999b; /* Cool Gray 7 */
+
+  --tt-orange: #ff6900; /* PMS 1505, TIGERTRIEVER */
+  --tt-amber: #ff9e18; /* PMS 1375 (Color_Palettes.ai) */
+  --braide-blue: #1d4289; /* PMS 7687, BRAID-E */
+  --braide-blue-light: #416ba9; /* PMS 7683 (Color_Palettes.ai) */
+  --dw-blue: #007398; /* PMS 7468, COLUMBUS / DRIVEWIRE */
+  --dw-cyan: #009abf; /* PMS 7703 (Color_Palettes.ai) */
+
+  /* ---- Dark field neutrals: ours, tuned to the client's dark wave backgrounds. ---- */
+  --field-900: #040b12; /* page */
+  --field-800: #07131d; /* alternate band */
+  --field-700: #0a1823; /* panel */
+  --field-600: #16303c; /* hairline */
+  --field-500: #1c3340; /* dot grid */
+  --field-400: #21414f; /* strong line, control outline */
+  --ink-100: #e8f0f2; /* text */
+  --ink-200: #9db2bb; /* secondary text */
+  --ink-300: #6c8591; /* captions, labels: 5.1:1 on the page, 4.6:1 on a panel */
+
+  /* ---- Semantic roles added by the visual design; light values keep today's look. ---- */
+  --surface-2: #ededed;
+  --border-strong: #cfcfcf;
+  --muted-2: #8a8a8a;
+  --success: #046a38;
+  --warning: #9a5b00;
+  --info: #005776;
+  --focus: #005776;
+  --product: var(--accent);
+  --product-2: var(--accent);
+
+  /* ---- Gradients ---- */
+  /* the guideline's tri-colour gradient: fills and surfaces, not text on dark (blue end is 2.5:1) */
+  --gradient-brand: linear-gradient(90deg, var(--rm-green), var(--rm-aqua) 50%, var(--rm-blue));
+  /* same start, lighter brand blue at the end: words in headings, primary button, thin accents */
+  --gradient-signal: linear-gradient(90deg, var(--rm-green), var(--rm-aqua) 55%, var(--dw-cyan));
+  /* product gradients: two colours, highlight on the left (guideline pp. 20, 24, 27, 31) */
+  --gradient-tigertriever: linear-gradient(90deg, var(--tt-amber), var(--tt-orange));
+  --gradient-comaneci: linear-gradient(90deg, var(--rm-green), var(--rm-green-mid));
+  --gradient-braide: linear-gradient(90deg, var(--braide-blue-light), var(--braide-blue));
+  --gradient-drivewire: linear-gradient(90deg, var(--dw-cyan), var(--dw-blue));
+  --gradient-product: var(--gradient-signal);
+  /* light behind an object instead of a shadow */
+  --glow-soft: radial-gradient(closest-side, rgb(87 182 178 / 0.2), rgb(0 87 118 / 0.1) 60%, transparent 80%);
+  --glow-panel: radial-gradient(60% 120% at 85% 50%, rgb(39 153 137 / 0.14), transparent 70%);
+  /* text over a scene: from the side on wide screens, from below on phones */
+  --scrim-side: linear-gradient(90deg, rgb(4 11 18 / 0.82) 0, rgb(4 11 18 / 0.55) 34%, transparent 58%);
+  --scrim-bottom: linear-gradient(0deg, rgb(4 11 18 / 0.9) 0, rgb(4 11 18 / 0.6) 38%, transparent 62%);
+  /* dot grid of the field; background-size: var(--dot-grid-size) */
+  --dot-grid: radial-gradient(var(--field-500) 1px, transparent 1.3px);
+  --dot-grid-size: 28px 28px;
+
+  /* ---- Spacing (Linear). Steps are the 4 px grid: 2 4 6 8 12 16 20 24 32 40 48 64 80 96 128. ---- */
+  --page-gutter: 5vw; /* owner's decision 2026-12-04; Linear has 78 px at 1440 = 5.4 % */
+  --page-max: 1728px; /* content stops growing past 1920 */
+  --grid-gap: clamp(16px, 2.2vw, 32px); /* 12 columns from 1024, 8 from 768, 4 below */
+  --space-section: clamp(64px, 8.9vw, 128px); /* top and bottom of a section: 128 at 1440, 64 on a phone */
+  --space-section-head: clamp(48px, 6.7vw, 96px); /* section heading block to its content: 96 / 48 */
+  --space-actions: clamp(32px, 3.3vw, 48px); /* text to buttons */
+  --space-heading: 12px; /* section heading to its lead */
+  --space-heading-sm: 8px; /* card or item heading to its text */
+  --space-card: 24px; /* inside a panel or large card */
+  --space-card-sm: 12px; /* inside a compact card */
+  --gap-cards: 12px; /* between cards: tighter than the padding inside them */
+  --gap-inline: 8px; /* buttons in a row, icon and label */
+  --gap-tight: 4px; /* label and value, chips */
+
+  /* ---- Radius (Seed): the smaller the element, the smaller the radius; no sharp corners. ---- */
+  --radius-control: 8px; /* inputs, small notes */
+  --radius-card: 16px; /* cards, tiles */
+  --radius-panel: 32px; /* big panels, photos, video; the same on a phone */
+  --radius-pill: 999px; /* buttons, menu, chips, badges */
+
+  /* ---- Lines, focus, motion ---- */
+  --line: 1px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --dur-fast: 200ms; /* hover, focus */
+  --dur-base: 400ms; /* panels, reveals */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The dark field: the main look of the new design. Existing roles get new values, markup stays. */
+[data-theme="field"] {
+  color-scheme: dark;
+  --background: var(--field-900);
+  --foreground: var(--ink-100);
+  --muted: var(--ink-200);
+  --muted-2: var(--ink-300);
+  --surface: var(--field-700);
+  --surface-2: var(--field-800);
+  --border: var(--field-600);
+  --border-strong: var(--field-400);
+  --accent: var(--rm-green);
+  --accent-foreground: var(--field-900);
+  --inverse: var(--ink-100);
+  --inverse-foreground: var(--field-900);
+  --scrim: var(--field-900);
+  --success: var(--rm-green);
+  --warning: var(--tt-amber);
+  --info: var(--dw-cyan);
+  --danger: #ff7a6b; /* not a brand colour: the light-theme red is 3:1 on the field */
+  --focus: var(--rm-aqua);
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Product accent: set on a section or page of one device. */
+[data-product="tigertriever"] {
+  --product: var(--tt-orange);
+  --product-2: var(--tt-amber);
+  --gradient-product: var(--gradient-tigertriever);
+}
+[data-product="comaneci"] {
+  --product: var(--rm-green-mid);
+  --product-2: var(--rm-green);
+  --gradient-product: var(--gradient-comaneci);
+}
+[data-product="braid-e"] {
+  --product: var(--braide-blue);
+  --product-2: var(--braide-blue-light);
+  --gradient-product: var(--gradient-braide);
+}
+[data-product="drivewire"],
+[data-product="columbus"] {
+  --product: var(--dw-blue);
+  --product-2: var(--dw-cyan);
+  --gradient-product: var(--gradient-drivewire);
+}
+
+@theme inline {
+  --color-rm-green: var(--rm-green);
+  --color-rm-green-mid: var(--rm-green-mid);
+  --color-rm-green-deep: var(--rm-green-deep);
+  --color-rm-teal: var(--rm-teal);
+  --color-rm-aqua: var(--rm-aqua);
+  --color-rm-blue: var(--rm-blue);
+  --color-rm-slate: var(--rm-slate);
+  --color-rm-gray: var(--rm-gray);
+  --color-surface-2: var(--surface-2);
+  --color-border-strong: var(--border-strong);
+  --color-muted-2: var(--muted-2);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-focus: var(--focus);
+  --color-product: var(--product);
+  --color-product-2: var(--product-2);
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-panel: 32px;
+  --radius-pill: 999px;
+  --ease-rm: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
