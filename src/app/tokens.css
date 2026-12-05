@@ -75,6 +75,7 @@
   --icon-md: 20px;
   --icon-lg: 24px;
   --icon-stroke: 1.6; /* one line width for all line icons and the busy ring */
+  --optical-pill: 0.1; /* a pill at a text edge moves outward by this share of its height: its round end looks lighter (DESIGN.md → Группа кнопок) */
 
   /* ---- Gradients ---- */
   /* the guideline's tri-colour gradient: fills and surfaces, not text on dark (blue end is 2.5:1) */
@@ -151,7 +152,8 @@
   --space-card: 24px; /* inside a panel or large card */
   --space-card-sm: 12px; /* inside a compact card */
   --gap-cards: 12px; /* between cards: tighter than the padding inside them */
-  --gap-inline: 8px; /* buttons in a row, icon and label */
+  --gap-inline: 8px; /* icon and label, chips in a row */
+  --gap-actions: 12px; /* between buttons in a group, in a row and stacked: wider than icon-to-label inside a button */
   --gap-tight: 4px; /* label and value, chips */
 
   /* ---- Radius (Seed): the smaller the element, the smaller the radius; no sharp corners. ---- */
