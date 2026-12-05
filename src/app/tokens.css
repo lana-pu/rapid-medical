@@ -194,9 +194,10 @@
 /*
  * The lit field. --field-sp runs 0 → 1 with the page scroll: the light travels across the window and
  * the dust lags behind the page (the far layer more). --field-dx is a slow drift in time.
- * Browsers without scroll-driven animations keep the light in place; reduced motion stops both.
+ * Where the browser has no scroll-driven animations, <FieldScroll /> (root layout) writes --field-sp
+ * on <html> and the field inherits it, so the light moves in every browser. Reduced motion stops both.
  */
-@property --field-sp { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --field-sp { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --field-dx { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes field-drift { to { --field-dx: 1300px; } }
 @keyframes field-scroll { to { --field-sp: 1; } }
@@ -218,7 +219,7 @@
     .field-light { animation: field-drift 180s linear infinite; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .field-light { animation: none; }
+    .field-light { animation: none; --field-sp: 0; }
   }
 }
 
