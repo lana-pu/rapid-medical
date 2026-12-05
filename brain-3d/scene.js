@@ -110,7 +110,7 @@ try {
     `,
   });
 
-  function vesselMaterial(color, emission, highlight) {
+  function vesselMaterial(color, emission, highlight, coreStrength) {
     const material = new T.MeshStandardMaterial({
       color, emissive: emission, emissiveIntensity: .12,
       roughness: .36, metalness: .19, clippingPlanes: [clipPlane],
@@ -119,6 +119,7 @@ try {
     material.onBeforeCompile = shader => {
       shader.uniforms.sweep = sweep;
       shader.uniforms.pulseColor = { value: new T.Color(highlight) };
+      shader.uniforms.coreStrength = { value: coreStrength };
       shader.vertexShader = 'varying float vesselHeight;\n' + shader.vertexShader.replace(
         '#include <project_vertex>',
         '#include <project_vertex>\nvesselHeight = (modelMatrix * vec4(transformed, 1.0)).y;',
@@ -126,18 +127,22 @@ try {
       shader.fragmentShader = `
         uniform float sweep;
         uniform vec3 pulseColor;
+        uniform float coreStrength;
         varying float vesselHeight;
       ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
+        float face = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+        float core = pow(face, 5.0);
         float band = abs(vesselHeight - sweep);
-        totalEmissiveRadiance += pulseColor * exp(-band * band * 21.0) * 1.15;
+        float pulse = exp(-band * band * 25.0);
+        totalEmissiveRadiance += pulseColor * (core * coreStrength + pulse * (0.32 + core * 0.65));
       `);
     };
     return material;
   }
 
-  const artery = vesselMaterial(0xb778e8, 0x7538bf, 0xffa4ef);
-  const vein = vesselMaterial(0x4c52aa, 0x392693, 0xb995ff);
+  const artery = vesselMaterial(0x9951c1, 0x692d9f, 0xffb6f2, .37);
+  const vein = vesselMaterial(0x4f5596, 0x382e71, 0xaba5ff, .12);
 
   function draw(time) {
     frame = 0;
