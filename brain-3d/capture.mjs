@@ -53,6 +53,8 @@ try {
     assert.equal(await page.locator('#status').textContent(), '', errors.join('\n'));
     const modeButton = mode => page.getByRole('button', { name: mode, exact: true });
     const canvas = page.locator('#view');
+    assert.equal(await modeButton('X-ray').getAttribute('aria-pressed'), 'true');
+    const initialViewport = await canvas.boundingBox();
     let pulse;
     for (const [index, mode] of modes.entries()) {
       const button = modeButton(mode);
@@ -62,6 +64,11 @@ try {
       assert.equal(await button.getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('button[aria-pressed="true"]').count(), 1);
       await page.waitForTimeout(1000);
+      const viewport = await canvas.boundingBox();
+      for (const axis of ['x', 'y', 'width', 'height']) {
+        assert.ok(Math.abs(viewport[axis] - initialViewport[axis]) < .5,
+          `Switching modes should preserve canvas ${axis}`);
+      }
       pulse = await page.screenshot({ path: resolve(output, `${name}-${index + 1}.png`), scale: 'css' });
     }
     await page.waitForTimeout(550);

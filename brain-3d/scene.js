@@ -9,8 +9,8 @@ const modes = [
 const looks = [
   { tissue: [0.33, 0.92, 0.13], artery: 0, vein: 0 },
   { tissue: [0, 0, 0], artery: .83, vein: .38 },
-  { tissue: [0.21, 0.69, 0.72], artery: .67, vein: .31 },
-  { tissue: [0.16, 0.54, 0.88], artery: .56, vein: .26 },
+  { tissue: [0.24, 0.91, 0.63], artery: .32, vein: .22 },
+  { tissue: [0.20, 0.78, 0.76], artery: .29, vein: .20 },
 ];
 
 const status = document.querySelector('#status');
@@ -18,7 +18,7 @@ const heading = document.querySelector('#heading');
 const description = document.querySelector('#desc');
 const controls = document.querySelector('#controls');
 const fallback = document.querySelector('#fallback');
-let mode = 0;
+let mode = 2;
 let updateView;
 
 modes.forEach(([label, detail], index) => {
@@ -125,6 +125,7 @@ try {
   const sweep = { value: -4 };
   const pulseGain = { value: 0 };
   const emissionOnly = { value: false };
+  const vesselFocus = { value: 0 };
   let anatomy;
   let frame = 0;
   let pulseStart = 0;
@@ -161,9 +162,9 @@ try {
         float key = max(dot(normal, normalize(vec3(-0.65, 0.7, 0.4))), 0.0);
         float transmission = exp(-tissueLook.z * (0.25 + 2.2 * facing));
         float body = tissueLook.x * (0.28 + 0.72 * key) * transmission;
-        float edgeLight = tissueLook.y * rim * (0.54 + 0.46 * key);
+        float edgeLight = tissueLook.y * rim * (0.32 + 0.68 * key) + tissueLook.y * 0.13 * pow(key, 5.0);
         float opacity = clamp(body + edgeLight, 0.0, 0.94);
-        vec3 color = mix(vec3(0.014, 0.06, 0.32), vec3(0.115, 0.35, 0.94), max(rim, key * 0.62));
+        vec3 color = mix(vec3(0.014, 0.052, 0.31), vec3(0.14, 0.56, 1.15), max(rim, key * 0.62));
         gl_FragColor = vec4(color * opacity, opacity);
       }
     `,
@@ -179,26 +180,32 @@ try {
       shader.uniforms.sweep = sweep;
       shader.uniforms.pulseGain = pulseGain;
       shader.uniforms.emissionOnly = emissionOnly;
+      shader.uniforms.vesselFocus = vesselFocus;
       shader.uniforms.pulseColor = { value: new T.Color(highlight) };
       shader.uniforms.coreStrength = { value: coreStrength };
-      shader.vertexShader = 'varying float vesselPosition;\n' + shader.vertexShader.replace(
+      shader.vertexShader = 'varying float vesselPosition;\nvarying vec3 vesselPoint;\n' + shader.vertexShader.replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nvesselPosition = dot((modelMatrix * vec4(transformed, 1.0)).xyz, vec3(0.16, 0.96, -0.22));',
+        '#include <project_vertex>\nvesselPoint = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvesselPosition = dot(vesselPoint, vec3(0.16, 0.96, -0.22));',
       );
       shader.fragmentShader = `
         uniform float sweep;
         uniform float pulseGain;
         uniform bool emissionOnly;
+        uniform float vesselFocus;
         uniform vec3 pulseColor;
         uniform float coreStrength;
         varying float vesselPosition;
+        varying vec3 vesselPoint;
       ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
         float face = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
         float core = pow(face, 5.0);
         float band = abs(vesselPosition - sweep);
         float pulse = pulseGain * (0.78 * exp(-band * band * 38.0) + 0.22 * exp(-band * band * 7.0));
-        totalEmissiveRadiance += pulseColor * (core * coreStrength + pulse * (0.32 + core * 0.65));
+        vec3 fromCenter = (vesselPoint - vec3(0.05, -0.28, 0.0)) * vec3(0.78, 2.25, 0.78);
+        float focus = exp(-dot(fromCenter, fromCenter));
+        float hotCore = mix(1.0, 0.31 + 1.8 * focus, vesselFocus);
+        totalEmissiveRadiance += pulseColor * (core * coreStrength * hotCore + pulse * (0.32 + core * 0.65));
       `).replace('#include <opaque_fragment>', `
         if (emissionOnly) outgoingLight = totalEmissiveRadiance;
         #include <opaque_fragment>
@@ -207,7 +214,7 @@ try {
     return material;
   }
 
-  const artery = vesselMaterial(0x9951c1, 0x692d9f, 0xffb6f2, .37);
+  const artery = vesselMaterial(0x7842ab, 0x52259d, 0xff9fdf, .46);
   const vein = vesselMaterial(0x4f5596, 0x382e71, 0xaba5ff, .12);
 
   function draw(time) {
@@ -252,6 +259,7 @@ try {
     }
     const look = looks[mode];
     ghost.uniforms.tissueLook.value.fromArray(look.tissue);
+    vesselFocus.value = mode >= 2 ? 1 : 0;
     artery.emissiveIntensity = look.artery;
     vein.emissiveIntensity = look.vein;
     pulseStart = performance.now();
@@ -329,8 +337,8 @@ try {
     emission.setSize(glowWidth, glowHeight);
     bloom.setSize(glowWidth, glowHeight);
     camera.aspect = width / height;
-    const horizontalLimit = T.MathUtils.radToDeg(2 * Math.atan(.214 / camera.aspect));
-    camera.fov = Math.max(29, horizontalLimit);
+    const horizontalLimit = T.MathUtils.radToDeg(2 * Math.atan(.187 / camera.aspect));
+    camera.fov = Math.max(23.5, horizontalLimit);
     camera.updateProjectionMatrix();
     invalidate();
   }).observe(canvas);
