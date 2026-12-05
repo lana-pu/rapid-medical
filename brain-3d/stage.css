@@ -31,7 +31,6 @@ canvas {
   height: 100%;
   touch-action: none;
   cursor: grab;
-  filter: drop-shadow(0 0 12px #4976ef42) drop-shadow(0 0 4px #6764ed44);
 }
 
 canvas:active { cursor: grabbing; }

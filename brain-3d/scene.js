@@ -44,6 +44,9 @@ try {
   const { DRACOLoader } = await import('three/addons/loaders/DRACOLoader.js');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
 
+  const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
+  const { FullScreenQuad } = await import('three/addons/postprocessing/Pass.js');
+
   const canvas = document.querySelector('#view');
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -54,6 +57,49 @@ try {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(29, 1, .01, 100);
   camera.position.set(6.6, 1, 3.8);
+  const base = new T.WebGLRenderTarget(1, 1, {
+    type: T.HalfFloatType, samples: Math.min(4, renderer.capabilities.maxSamples),
+  });
+  const emission = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType });
+  const bloom = new UnrealBloomPass(new T.Vector2(1, 1), .92, .45, .085);
+  // The combined blur texture in Three.js r169 contains only the halo.
+  const blurTexture = bloom.renderTargetsHorizontal[0].texture;
+  const composite = new FullScreenQuad(new T.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      baseImage: { value: base.texture },
+      glowImage: { value: blurTexture },
+      glowMix: { value: 0 },
+    },
+    vertexShader: `
+      varying vec2 uvScreen;
+      void main() {
+        uvScreen = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 uvScreen;
+      uniform sampler2D baseImage;
+      uniform sampler2D glowImage;
+      uniform float glowMix;
+      void main() {
+        vec4 image = texture2D(baseImage, uvScreen);
+        vec2 inset = min(uvScreen, 1.0 - uvScreen);
+        // Keep the low-energy outer halo seamless against the page background.
+        float edgeFade = smoothstep(0.0, 0.1, min(inset.x, inset.y));
+        vec3 glow = texture2D(glowImage, uvScreen).rgb * glowMix * edgeFade;
+        float coverage = clamp(max(glow.r, max(glow.g, glow.b)) * 1.8, 0.0, 1.0);
+        float alpha = image.a + coverage * (1.0 - image.a);
+        gl_FragColor = vec4((image.rgb + glow) / max(alpha, 0.001), alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        gl_FragColor.rgb *= alpha;
+      }
+    `,
+  }));
+
   const orbit = new OrbitControls(camera, canvas);
   orbit.enableZoom = false;
   orbit.enablePan = false;
@@ -78,6 +124,7 @@ try {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sweep = { value: -4 };
   const pulseGain = { value: 0 };
+  const emissionOnly = { value: false };
   let anatomy;
   let frame = 0;
   let pulseStart = 0;
@@ -91,6 +138,7 @@ try {
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
+    premultipliedAlpha: true,
     uniforms: { tissueLook: { value: new T.Vector3() } },
     vertexShader: `
       varying vec3 normalView;
@@ -115,8 +163,8 @@ try {
         float body = tissueLook.x * (0.28 + 0.72 * key) * transmission;
         float edgeLight = tissueLook.y * rim * (0.54 + 0.46 * key);
         float opacity = clamp(body + edgeLight, 0.0, 0.94);
-        vec3 color = mix(vec3(0.13, 0.25, 0.64), vec3(0.50, 0.80, 1.0), max(rim, key * 0.62));
-        gl_FragColor = vec4(color, opacity);
+        vec3 color = mix(vec3(0.014, 0.06, 0.32), vec3(0.115, 0.35, 0.94), max(rim, key * 0.62));
+        gl_FragColor = vec4(color * opacity, opacity);
       }
     `,
   });
@@ -130,6 +178,7 @@ try {
     material.onBeforeCompile = shader => {
       shader.uniforms.sweep = sweep;
       shader.uniforms.pulseGain = pulseGain;
+      shader.uniforms.emissionOnly = emissionOnly;
       shader.uniforms.pulseColor = { value: new T.Color(highlight) };
       shader.uniforms.coreStrength = { value: coreStrength };
       shader.vertexShader = 'varying float vesselPosition;\n' + shader.vertexShader.replace(
@@ -139,6 +188,7 @@ try {
       shader.fragmentShader = `
         uniform float sweep;
         uniform float pulseGain;
+        uniform bool emissionOnly;
         uniform vec3 pulseColor;
         uniform float coreStrength;
         varying float vesselPosition;
@@ -149,6 +199,9 @@ try {
         float band = abs(vesselPosition - sweep);
         float pulse = pulseGain * (0.78 * exp(-band * band * 38.0) + 0.22 * exp(-band * band * 7.0));
         totalEmissiveRadiance += pulseColor * (core * coreStrength + pulse * (0.32 + core * 0.65));
+      `).replace('#include <opaque_fragment>', `
+        if (emissionOnly) outgoingLight = totalEmissiveRadiance;
+        #include <opaque_fragment>
       `);
     };
     return material;
@@ -165,7 +218,23 @@ try {
     pulseGain.value = animated
       ? T.MathUtils.smoothstep(phase, 0, .14) * (1 - T.MathUtils.smoothstep(phase, .76, 1))
       : 0;
+    const bloomVisible = anatomy && mode !== 0;
+    if (bloomVisible) {
+      // Render vascular emission alone and leave the tissue out of the bloom buffer.
+      const cameraLayers = camera.layers.mask;
+      camera.layers.set(1);
+      emissionOnly.value = true;
+      renderer.setRenderTarget(emission);
+      renderer.render(scene, camera);
+      bloom.render(renderer, null, emission, 0, false);
+      camera.layers.mask = cameraLayers;
+      emissionOnly.value = false;
+    }
+    renderer.setRenderTarget(base);
     renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    composite.material.uniforms.glowMix.value = bloomVisible ? (mode === 3 ? .8 : 1) : 0;
+    composite.render(renderer);
     if (anatomy && animated) invalidate();
   }
 
@@ -213,6 +282,7 @@ try {
           box.expandByObject(mesh);
           layers.tissue.push({ mesh });
         } else if (layer === 'arteries' || layer === 'veins_sinuses') {
+          mesh.layers.enable(1);
           mesh.material = layer === 'arteries' ? artery : vein;
           layers.vessels.push(mesh);
         } else {
@@ -252,6 +322,12 @@ try {
     const height = canvas.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
+    const pixelRatio = renderer.getPixelRatio();
+    base.setSize(Math.round(width * pixelRatio), Math.round(height * pixelRatio));
+    const glowWidth = Math.max(2, Math.round(width * pixelRatio * .66));
+    const glowHeight = Math.max(2, Math.round(height * pixelRatio * .66));
+    emission.setSize(glowWidth, glowHeight);
+    bloom.setSize(glowWidth, glowHeight);
     camera.aspect = width / height;
     const horizontalLimit = T.MathUtils.radToDeg(2 * Math.atan(.214 / camera.aspect));
     camera.fov = Math.max(29, horizontalLimit);
