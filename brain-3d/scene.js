@@ -9,8 +9,8 @@ const modes = [
 const looks = [
   { tissue: [0.33, 0.92, 0.13], artery: 0, vein: 0 },
   { tissue: [0, 0, 0], artery: .83, vein: .38 },
-  { tissue: [0.24, 0.91, 0.63], artery: .32, vein: .22 },
-  { tissue: [0.20, 0.78, 0.76], artery: .29, vein: .20 },
+  { tissue: [0.19, 1.15, 0.84], artery: .13, vein: .11 },
+  { tissue: [0.16, 0.98, 0.93], artery: .14, vein: .10 },
 ];
 
 const status = document.querySelector('#status');
@@ -56,7 +56,7 @@ try {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(29, 1, .01, 100);
-  camera.position.set(6.6, 1, 3.8);
+  camera.position.set(-7.35, 0.55, 2.1);
   const base = new T.WebGLRenderTarget(1, 1, {
     type: T.HalfFloatType, samples: Math.min(4, renderer.capabilities.maxSamples),
   });
@@ -140,32 +140,55 @@ try {
     depthWrite: false,
     blending: T.AdditiveBlending,
     premultipliedAlpha: true,
-    uniforms: { tissueLook: { value: new T.Vector3() } },
+    uniforms: { tissueLook: { value: new T.Vector3() }, emissionOnly },
     vertexShader: `
       varying vec3 normalView;
       varying vec3 directionView;
+      varying vec3 tissuePoint;
       void main() {
         vec4 point = modelViewMatrix * vec4(position, 1.0);
         normalView = normalMatrix * normal;
         directionView = -point.xyz;
+        tissuePoint = (modelMatrix * vec4(position, 1.0)).xyz;
         gl_Position = projectionMatrix * point;
       }
     `,
     fragmentShader: `
       varying vec3 normalView;
       varying vec3 directionView;
+      varying vec3 tissuePoint;
       uniform vec3 tissueLook;
+      uniform bool emissionOnly;
+
+      float grain(vec3 point) {
+        vec3 cell = floor(point);
+        vec3 blend = smoothstep(0.0, 1.0, fract(point));
+        vec4 rowA = vec4(0.0, 1.0, 57.0, 58.0);
+        vec4 rowB = rowA + 113.0;
+        float seed = dot(cell, vec3(1.0, 57.0, 113.0));
+        vec4 noise = mix(fract(sin(seed + rowA) * 43758.5453),
+                         fract(sin(seed + rowB) * 43758.5453), blend.z);
+        return mix(mix(noise.x, noise.y, blend.x), mix(noise.z, noise.w, blend.x), blend.y);
+      }
+
       void main() {
         vec3 normal = normalize(normalView);
         float facing = clamp(dot(normal, normalize(directionView)), 0.0, 1.0);
-        float rim = pow(1.0 - facing, 2.2);
-        float key = max(dot(normal, normalize(vec3(-0.65, 0.7, 0.4))), 0.0);
+        float rim = pow(1.0 - facing, 2.15);
+        float key = max(dot(normal, normalize(vec3(-0.53, 0.8, 0.29))), 0.0);
         float transmission = exp(-tissueLook.z * (0.25 + 2.2 * facing));
-        float body = tissueLook.x * (0.28 + 0.72 * key) * transmission;
-        float edgeLight = tissueLook.y * rim * (0.32 + 0.68 * key) + tissueLook.y * 0.13 * pow(key, 5.0);
-        float opacity = clamp(body + edgeLight, 0.0, 0.94);
-        vec3 color = mix(vec3(0.014, 0.052, 0.31), vec3(0.14, 0.56, 1.15), max(rim, key * 0.62));
-        gl_FragColor = vec4(color * opacity, opacity);
+        float detail = grain(tissuePoint * 27.0 + grain(tissuePoint * 8.0) * 2.0);
+        float textureLight = 0.025 * smoothstep(0.48, 0.59, detail) * (0.35 + 0.65 * key);
+        float body = tissueLook.x * (0.24 + 0.76 * key) * transmission;
+        float edgeLight = tissueLook.y * rim * (0.25 + 0.75 * key) + tissueLook.y * 0.1 * pow(key, 5.0);
+        float opacity = clamp(body + edgeLight + textureLight, 0.0, 0.94);
+        vec3 color = mix(vec3(0.009, 0.024, 0.22), vec3(0.18, 0.58, 1.35), max(rim, key * 0.72));
+        if (emissionOnly) {
+          float silhouette = pow(1.0 - facing, 3.0) * (0.25 + 0.75 * key);
+          gl_FragColor = vec4(vec3(0.08, 0.30, 0.95) * silhouette * 0.72, silhouette);
+        } else {
+          gl_FragColor = vec4(color * opacity, opacity);
+        }
       }
     `,
   });
@@ -199,22 +222,26 @@ try {
       ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
         float face = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
-        float core = pow(face, 5.0);
+        float core = pow(face, mix(5.0, 7.5, vesselFocus));
         float band = abs(vesselPosition - sweep);
         float pulse = pulseGain * (0.78 * exp(-band * band * 38.0) + 0.22 * exp(-band * band * 7.0));
-        vec3 fromCenter = (vesselPoint - vec3(0.05, -0.28, 0.0)) * vec3(0.78, 2.25, 0.78);
+        vec3 fromCenter = (vesselPoint - vec3(0.0, -0.13, 0.15)) * vec3(1.05, 2.75, 0.82);
         float focus = exp(-dot(fromCenter, fromCenter));
-        float hotCore = mix(1.0, 0.31 + 1.8 * focus, vesselFocus);
+        float hotCore = mix(1.0, 0.11 + 2.6 * focus, vesselFocus);
         totalEmissiveRadiance += pulseColor * (core * coreStrength * hotCore + pulse * (0.32 + core * 0.65));
       `).replace('#include <opaque_fragment>', `
-        if (emissionOnly) outgoingLight = totalEmissiveRadiance;
+        if (emissionOnly) {
+          outgoingLight = totalEmissiveRadiance;
+        } else {
+          outgoingLight = mix(outgoingLight, totalEmissiveRadiance, vesselFocus * 0.53);
+        }
         #include <opaque_fragment>
       `);
     };
     return material;
   }
 
-  const artery = vesselMaterial(0x7842ab, 0x52259d, 0xff9fdf, .46);
+  const artery = vesselMaterial(0x542a8e, 0x4519a5, 0xff8fc8, .47);
   const vein = vesselMaterial(0x4f5596, 0x382e71, 0xaba5ff, .12);
 
   function draw(time) {
@@ -225,9 +252,9 @@ try {
     pulseGain.value = animated
       ? T.MathUtils.smoothstep(phase, 0, .14) * (1 - T.MathUtils.smoothstep(phase, .76, 1))
       : 0;
-    const bloomVisible = anatomy && mode !== 0;
+    const bloomVisible = Boolean(anatomy);
     if (bloomVisible) {
-      // Render vascular emission alone and leave the tissue out of the bloom buffer.
+      // Bloom receives vessel emission and the illuminated tissue rims.
       const cameraLayers = camera.layers.mask;
       camera.layers.set(1);
       emissionOnly.value = true;
@@ -240,7 +267,7 @@ try {
     renderer.setRenderTarget(base);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
-    composite.material.uniforms.glowMix.value = bloomVisible ? (mode === 3 ? .8 : 1) : 0;
+    composite.material.uniforms.glowMix.value = bloomVisible ? [0.72, 1, 1, 0.8][mode] : 0;
     composite.render(renderer);
     if (anatomy && animated) invalidate();
   }
@@ -304,6 +331,8 @@ try {
         const { mesh } = layer;
         const depth = new T.Mesh(mesh.geometry, tissueDepth);
         depth.renderOrder = 1;
+        mesh.layers.enable(1);
+        depth.layers.enable(1);
         mesh.material = ghost;
         mesh.renderOrder = 2;
         mesh.add(depth);
