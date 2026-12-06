@@ -43,6 +43,7 @@
   --field-700: #0a1823; /* panel */
   --field-600: #16303c; /* hairline */
   --field-400: #21414f; /* strong line, control outline */
+  --field-300: #456c7c; /* field and checkbox outline: 3.5:1 on the page, 3.2:1 on a panel */
   --ink-100: #e8f0f2; /* text */
   --ink-200: #9db2bb; /* secondary text */
   --ink-300: #6c8591; /* captions, labels: 5.1:1 on the page, 4.6:1 on a panel */
@@ -156,9 +157,14 @@
   --gap-inline: 8px; /* icon and label, chips in a row */
   --gap-actions: 12px; /* between buttons in a group, in a row and stacked: wider than icon-to-label inside a button */
   --gap-tight: 4px; /* label and value, chips */
+  --gap-fields: 24px; /* between rows of form fields */
+  --gap-fields-x: 16px; /* between the two fields of a pair */
+  --width-form: 640px; /* a form and its sent state: wider lines are hard to scan */
+  --width-search: 320px; /* the search pill in a row of filters */
 
   /* ---- Radius (Seed): the smaller the element, the smaller the radius; no sharp corners. ---- */
   --radius-control: 8px; /* inputs, small notes */
+  --radius-check: 4px; /* a checkbox: with 8 px a 20 px box reads as a round radio */
   --radius-card: 16px; /* cards, tiles */
   --radius-panel: 32px; /* big panels, photos, video; the same on a phone */
   --radius-pill: 999px; /* buttons, menu, chips, badges */
@@ -192,6 +198,7 @@
   --selected-bg: color-mix(in srgb, var(--accent) 16%, transparent); /* the chosen chip or pill */
   --selected-border: var(--accent);
   --selected-fg: var(--foreground);
+  --control-border: var(--muted-2); /* a field's or checkbox's outline: the only sign of where to type, so 3:1 */
 }
 
 /* The dark field: the main look of the new design. Existing roles get new values, markup stays. */
@@ -205,6 +212,7 @@
   --surface-2: var(--field-800);
   --border: var(--field-600);
   --border-strong: var(--field-400);
+  --control-border: var(--field-300);
   --accent: var(--rm-green);
   --accent-foreground: var(--field-900);
   --inverse: var(--ink-100);
