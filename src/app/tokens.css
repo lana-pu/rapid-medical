@@ -161,6 +161,15 @@
   --gap-fields-x: 16px; /* between the two fields of a pair */
   --width-form: 640px; /* a form and its sent state: wider lines are hard to scan */
   --width-search: 320px; /* the search pill in a row of filters */
+  --space-row: 20px; /* above and below a row of a list */
+  --lead-date: 120px; /* the first column of a row: a date */
+  --lead-year: 64px; /* … a year */
+  --lead-media: 160px; /* … a picture 16:9 (webinars) */
+  --card-min: 240px; /* a card in a grid: narrower than this, the grid drops a column */
+  --cards-per-row: 3; /* at most this many cards in a row */
+  --ratio-device: 4 / 3; /* a device render: one shape, so cards in a row are the same height */
+  --ratio-video: 16 / 9; /* news, events, webinars */
+  --ratio-portrait: 1; /* a person */
 
   /* ---- Radius (Seed): the smaller the element, the smaller the radius; no sharp corners. ---- */
   --radius-control: 8px; /* inputs, small notes */
@@ -199,6 +208,7 @@
   --selected-border: var(--accent);
   --selected-fg: var(--foreground);
   --control-border: var(--muted-2); /* a field's or checkbox's outline: the only sign of where to type, so 3:1 */
+  --surface-hover: color-mix(in srgb, var(--foreground) 6%, var(--surface)); /* a filled card under the pointer */
 }
 
 /* The dark field: the main look of the new design. Existing roles get new values, markup stays. */
