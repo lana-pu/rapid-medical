@@ -47,6 +47,9 @@
   --ink-100: #e8f0f2; /* text */
   --ink-200: #9db2bb; /* secondary text */
   --ink-300: #6c8591; /* captions, labels: 5.1:1 on the page, 4.6:1 on a panel */
+  --studio-100: #f4f7f8; /* the light studio behind a device render: centre */
+  --studio-300: #dce4e7;
+  --studio-500: #afc0c8; /* … edge */
   --field-red: #ff7a6b; /* errors on the field; not a brand colour: the light-theme red #b42318 is 3:1 here */
 
   /* ---- 2 · Roles added by the visual design. The rest of today's roles are in globals.css; the four neutral
@@ -84,6 +87,7 @@
   --gradient-brand: linear-gradient(90deg, var(--rm-green), var(--rm-aqua) 50%, var(--rm-blue));
   /* same start, lighter brand blue at the end: words in headings, primary button, thin accents */
   --gradient-signal: linear-gradient(90deg, var(--rm-green), var(--rm-aqua) 55%, var(--dw-cyan));
+  --gradient-studio: radial-gradient(70% 70% at 50% 45%, var(--studio-100) 0%, var(--studio-300) 55%, var(--studio-500) 100%); /* a softbox behind a render */
   /* product gradients: two colours, highlight on the left (guideline pp. 20, 24, 27, 31) */
   --gradient-tigertriever: linear-gradient(90deg, var(--tt-amber), var(--tt-orange));
   --gradient-comaneci: linear-gradient(90deg, var(--rm-green), var(--rm-green-mid));
@@ -167,13 +171,14 @@
   --lead-media: 160px; /* … a picture 16:9 (webinars) */
   --card-min: 240px; /* a card in a grid: narrower than this, the grid drops a column */
   --cards-per-row: 3; /* at most this many cards in a row */
-  --ratio-device: 4 / 3; /* a device render: one shape, so cards in a row are the same height */
+  --ratio-device: 5 / 3; /* a device render: one shape, so cards in a row are the same height */
   --ratio-video: 16 / 9; /* news, events, webinars */
   --ratio-portrait: 1; /* a person */
 
   /* ---- Radius (Seed): the smaller the element, the smaller the radius; no sharp corners. ---- */
   --radius-control: 8px; /* inputs, small notes */
   --radius-check: 4px; /* a checkbox: with 8 px a 20 px box reads as a round radio */
+  --dot-size: 8px; /* a colour dot before a product name */
   --radius-card: 16px; /* cards, tiles */
   --radius-panel: 32px; /* big panels, photos, video; the same on a phone */
   --radius-pill: 999px; /* buttons, menu, chips, badges */
@@ -209,6 +214,9 @@
   --selected-fg: var(--foreground);
   --control-border: var(--muted-2); /* a field's or checkbox's outline: the only sign of where to type, so 3:1 */
   --surface-hover: color-mix(in srgb, var(--foreground) 6%, var(--surface)); /* a filled card under the pointer */
+  --surface-studio: var(--gradient-studio); /* behind a device render, in every theme */
+  --on-studio: var(--rm-slate); /* text on the studio */
+  --accent-text: var(--rm-blue); /* a coloured cue in text: «Explore →» on a card */
 }
 
 /* The dark field: the main look of the new design. Existing roles get new values, markup stays. */
@@ -233,6 +241,7 @@
   --info: var(--dw-cyan);
   --danger: var(--field-red);
   --focus: var(--rm-aqua);
+  --accent-text: var(--rm-aqua);
   --border-hover: var(--rm-aqua);
   background-color: var(--background);
   color: var(--foreground);
