@@ -17,7 +17,8 @@ Studio/
 ├── rules/               ← универсальные правила (индекс rules/_INDEX.md)
 ├── .claude/             ← общие hooks, scripts, skills (+ project-settings.template.json)
 ├── lessons/             ← исходный курс (только чтение, не в git)
-└── projects/<slug>/     ← продукты: свой git, своя спека docs/spec.md, своя память docs/memory/
+├── projects/<slug>/     ← продукты: свой git, своя спека docs/spec.md, своя память docs/memory/
+└── packages/<name>/     ← общий код для нескольких проектов (npm-пакеты): свой git, подключать через file:/git-URL
 ```
 - **Один чат = один проект.** Открывать VS Code / Claude на папке `projects/<slug>/`, а не на корне.
   Тогда у проекта своя авто-память, а этот хаб и правила проекта подхватываются оба.
@@ -53,7 +54,7 @@ Studio/
 
 ## Git
 Репозиторий на проект: у каждого `projects/<slug>/` свой `.git` и remote. Корень воркспейса — отдельный
-репозиторий «личный стек» (modules/, rules/, .claude/, AGENTS.md); `projects/` и `lessons/` в нём
+репозиторий «личный стек» (modules/, rules/, .claude/, AGENTS.md); `projects/`, `packages/` и `lessons/` в нём
 игнорируются.
 Remote — ветка `studio` в `lana-pu/rapid-medical` (решение владелицы 2026-11-12; репозиторий **публичный** —
 никаких секретов и личных данных в библиотеке). Push: `git push` из корня (main → origin/studio).
