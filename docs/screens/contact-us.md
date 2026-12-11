@@ -73,7 +73,8 @@ Hero · `page` («Let’s connect», текст не редактируется)
 свяжется. Тот же `ContactForm`, `form=demo`, тема «Request a demo», та же таблица, письмо, лимит и строка согласия.
 Поля (все обязательные): **Name** — одно поле (в заявке `firstName` — до последнего пробела, `lastName` — остальное; одно
 слово — `lastName` пустой, `last_name` сейчас `not null` — решить при реализации), **Work email**, **Hospital**
-(→ `organization`), **Therapy** — чипами, терапии региона страницы (Americas 3, Europe & Middle East и Asia & Pacific 5),
+(→ `organization`), **Therapy** — чипами, терапии региона страницы (Americas 3, Europe & Middle East и Asia & Pacific 5; все чипами — исключение из правила «до 4», решение владелицы
+2026-12-11),
 значение — slug терапии в `meta.therapy`; на странице терапии её чип выбран. Телефона, страны, сообщения и рассылки нет:
 регион — из адреса страницы, страница перед формой — `previous_page`. Ошибки — как у формы выше («Enter your name»,
 «Enter an email like name@hospital.org», «Enter your hospital or institution», «Choose a therapy»). Успех — на месте
