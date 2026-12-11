@@ -8,7 +8,8 @@ import { Lato, Montserrat, Ubuntu } from "next/font/google";
  */
 export const montserrat = Montserrat({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  // variable: headings and figures are weight 565 (DESIGN.md → Типографика), static 500 / 600 cannot give it
+  weight: "variable",
   style: ["normal", "italic"],
   variable: "--font-montserrat",
   display: "swap",
