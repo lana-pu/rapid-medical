@@ -29,7 +29,8 @@
    `/{region}/therapies`, а без региона — `/choose-your-location`.
 2. **Проблема**: `problemTitle` + медиа: видео `problemVideoUrl`, без видео — картинка `problemImageUrl` (она же
    постер видео; каждый — если заполнен); ряд `stats` (если есть);
-   `solutionLine`; кнопка «Request a demo» → `/contact-us?region={region}&topic=demo` (без региона — без `region`).
+   `solutionLine`; кнопка «Request a demo» → `/contact-us?region={region}&topic=demo` (без региона — без `region`);
+   **решение 2026-12-11:** ведёт к форме в баннере Request a demo на этой же странице (`contact-us.md` → «Request a demo на странице»).
 3. **Engineered-баннер** (`Banner`): только если есть `engineeredTitle` или `engineeredBody`; фон — `engineeredImageUrl`.
 4. **Новости**: заголовок `newsTitle` (дефолт «At the forefront of advancing stroke intervention»), до 4 карточек
    (месяц · источник, заголовок, «Continue reading →» — внешняя ссылка в новой вкладке), кнопка «View all news ›» → `/news-events`.
@@ -40,7 +41,7 @@
 | Действие | Результат |
 |---|---|
 | CTA hero | См. выше |
-| Request a demo | `/contact-us` с предвыбранной темой «Request a demo» и регионом |
+| Request a demo | `/contact-us` с предвыбранной темой «Request a demo» и регионом; **решение 2026-12-11** — короткая форма прямо в баннере (имя, рабочая почта, больница, терапия), `contact-us.md` → «Request a demo на странице» |
 | Continue reading | Внешний URL новости, `target=_blank rel=noopener` |
 | View all news | `/news-events` |
 
