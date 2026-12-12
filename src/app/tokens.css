@@ -63,6 +63,7 @@
   --focus: var(--rm-blue);
   /* controls (group 1, 2026-12-05); --product, --product-2 and --state-* are computed per theme, see below */
   --product-foreground: var(--field-900); /* text on a product gradient */
+  --text-signal: var(--gradient-signal); /* words set in the signal gradient (.sig): the brand's line in a heading or a value */
   --border-hover: var(--rm-teal); /* the line of a control on hover */
   --highlight: var(--ink-100); /* light added into a fill on hover, instead of a shadow (soft-light) */
   --highlight-strength: 0.3;
@@ -225,6 +226,19 @@
   --grid-footer-sm: repeat(2, minmax(0, 1fr)); /* … two columns on a phone, the brand across both */
   --logo-filter: none; /* the wordmark as drawn; on the dark field it turns light (below) */
 
+  /* ---- Copy over a scene (.story, group 8, 2026-12-12) ---- */
+  --width-hero: 60%; /* the first screen's copy: the left of the page, the scene on the right */
+  --width-hero-portrait: 640px; /* … on a portrait tablet */
+  --width-hero-lead: 520px; /* the first screen's lead */
+  --width-story-lead: 470px; /* a scene's lead and text: shorter lines than a block's lead over a moving picture */
+  --width-statement: 540px; /* a statement set narrower so it breaks into three lines */
+  --kicker-rule: 40px; /* the line before a scene's label */
+  --readout-w: calc(232px * var(--type-k)); /* the drawing of a scene readout */
+  --readout-w-sm: 150px; /* … on a phone */
+  --text-halo: none; /* a soft dark ground behind text that stands on a picture; on the field below */
+  --t-h1-fit: 565 clamp(calc(34.4px * var(--type-k)), calc((100vw - 2 * var(--page-gutter)) * 0.0706 * var(--type-k)), calc(52.5px * var(--type-k))) / 1 var(--font-display); /* the first-screen title on a tablet: its longest line fills the column */
+  --t-h1-fit-sm: 565 clamp(calc(34.4px * var(--type-k)), calc((100vw - 2 * var(--page-gutter)) * 0.107 * var(--type-k)), calc(53.5px * var(--type-k))) / 1 var(--font-display); /* … on a phone */
+
   /* ---- Lines, focus, motion ---- */
   --line: 1px;
   --underline-offset: 4px; /* text link: gap between the words and the underline */
@@ -235,6 +249,17 @@
   --dur-base: 400ms; /* panels, reveals */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --nudge: 4px; /* how far an arrow moves on hover */
+  --dur-reveal: 700ms; /* copy coming in as a scene reaches it */
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --reveal-shift: 18px; /* … rising from this far below */
+  --dur-lines: 1150ms; /* the lines of a title rising out of their own line box */
+  --ease-lines: cubic-bezier(0.16, 1, 0.3, 1);
+  --stagger-lines: 120ms; /* … one line after another */
+  --lines-from: 105%; /* … from just below the line box */
+  --lines-room: 0.09em; /* room under a line box for the descenders */
+  --delay-after-lines: 500ms; /* the rest of the copy waits for the title */
+  --delay-enter: 300ms; /* when the page has loaded: the title starts */
+  --delay-enter-after: 900ms; /* … and the rest follows */
   --dur-spin: 800ms; /* one turn of the busy ring */
   --dur-spin-calm: 2400ms; /* the same with reduced motion */
 }
@@ -304,6 +329,7 @@
   --border-hover: var(--rm-aqua);
   --surface-glass: color-mix(in srgb, var(--field-900) 62%, transparent); /* the header over the scenes: the page shows through, blurred */
   --logo-filter: brightness(0) invert(1); /* the wordmark in one light colour */
+  --text-halo: 0 0 24px var(--field-900); /* text over a scene keeps a soft dark ground */
   background-color: var(--background);
   color: var(--foreground);
 }
