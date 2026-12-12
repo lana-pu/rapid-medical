@@ -97,6 +97,26 @@
   /* light behind an object instead of a shadow */
   --glow-soft: radial-gradient(closest-side, color-mix(in srgb, var(--rm-aqua) 20%, transparent), color-mix(in srgb, var(--rm-blue) 10%, transparent) 60%, transparent 80%);
   --glow-panel: radial-gradient(60% 120% at 85% 50%, color-mix(in srgb, var(--rm-teal) 14%, transparent), transparent 70%);
+  /* light on the light sheet (owner 2026-12-12: light, not paint): brighter than the sheet, almost white at its source,
+     the colour only as it fades, a gaussian falloff to nothing; cool tones, no green. Fitted to its box (closest-side). */
+  --glow-aqua: radial-gradient(closest-side,rgb(255 255 255 / 1.000) 0.0%,rgb(252 254 254 / 0.986) 7.1%,rgb(250 253 253 / 0.944) 14.3%,rgb(247 251 252 / 0.878) 21.4%,rgb(245 250 251 / 0.793) 28.6%,rgb(239 248 249 / 0.695) 35.7%,rgb(232 244 247 / 0.590) 42.9%,rgb(225 241 244 / 0.484) 50.0%,rgb(219 238 242 / 0.382) 57.1%,rgb(211 234 239 / 0.289) 64.3%,rgb(202 230 235 / 0.206) 71.4%,rgb(193 225 232 / 0.137) 78.6%,rgb(184 220 228 / 0.080) 85.7%,rgb(175 216 225 / 0.035) 92.9%,rgb(166 211 221 / 0.000) 100.0%);
+  --glow-cyan: radial-gradient(closest-side,rgb(255 255 255 / 1.000) 0.0%,rgb(252 254 254 / 0.986) 7.1%,rgb(249 253 254 / 0.944) 14.3%,rgb(246 251 253 / 0.878) 21.4%,rgb(244 250 252 / 0.793) 28.6%,rgb(237 248 251 / 0.695) 35.7%,rgb(230 245 249 / 0.590) 42.9%,rgb(223 242 247 / 0.484) 50.0%,rgb(216 239 245 / 0.382) 57.1%,rgb(208 235 243 / 0.289) 64.3%,rgb(198 231 240 / 0.206) 71.4%,rgb(187 226 237 / 0.137) 78.6%,rgb(177 221 233 / 0.080) 85.7%,rgb(167 216 230 / 0.035) 92.9%,rgb(157 211 227 / 0.000) 100.0%);
+  --glow-strength: 0.95; /* how bright the light behind an object is */
+  --glow-inset: -30% -40%; /* the light's box around an object: past it on every side */
+  --glow-inset-side: -18% -30% -12% -40%; /* … behind a column, reaching back over the heading beside it */
+  --glow-inset-band: -45% calc(-1 * var(--page-gutter)); /* … a band across the page, gutter to gutter */
+  --glow-inset-panel: -22% calc(-1 * var(--page-gutter)) -8%; /* … behind a panel, gutter to gutter */
+  /* the light sheet: one run of studio tones over a page's light blocks, top to bottom */
+  --sheet-1: color-mix(in srgb, var(--studio-100) 50%, var(--studio-300));
+  --sheet-2: color-mix(in srgb, var(--studio-100) 22%, var(--studio-300));
+  --sheet-3: color-mix(in srgb, var(--studio-100) 12%, var(--studio-300));
+  --sheet-4: color-mix(in srgb, var(--studio-100) 40%, var(--studio-300));
+  /* a light panel on the sheet (the banner): studio light, lit from its lower left corner */
+  --surface-banner: radial-gradient(520px 360px at 0% 100%,rgb(255 255 255 / 0.700) 0.0%,rgb(252 254 254 / 0.690) 7.1%,rgb(249 253 254 / 0.661) 14.3%,rgb(246 251 253 / 0.615) 21.4%,rgb(244 250 252 / 0.555) 28.6%,rgb(237 248 251 / 0.487) 35.7%,rgb(230 245 249 / 0.413) 42.9%,rgb(223 242 247 / 0.339) 50.0%,rgb(216 239 245 / 0.267) 57.1%,rgb(208 235 243 / 0.202) 64.3%,rgb(198 231 240 / 0.145) 71.4%,rgb(187 226 237 / 0.096) 78.6%,rgb(177 221 233 / 0.056) 85.7%,rgb(167 216 230 / 0.024) 92.9%,rgb(157 211 227 / 0.000) 100.0%), linear-gradient(180deg, var(--studio-100), color-mix(in srgb, var(--studio-100) 70%, var(--studio-300)));
+  /* a scale of hairlines (key figures): the brand's signal run, teal → aqua → green */
+  --scale-1: var(--rm-teal);
+  --scale-2: var(--rm-aqua);
+  --scale-3: var(--rm-green);
   /* text over a scene: from the side on wide screens, from below on phones */
   --scrim-side: linear-gradient(90deg, color-mix(in srgb, var(--field-900) 82%, transparent) 0, color-mix(in srgb, var(--field-900) 55%, transparent) 34%, transparent 58%);
   --scrim-bottom: linear-gradient(0deg, color-mix(in srgb, var(--field-900) 90%, transparent) 0, color-mix(in srgb, var(--field-900) 60%, transparent) 38%, transparent 62%);
@@ -179,6 +199,12 @@
   --ratio-device: 5 / 3; /* a device render: one shape, so cards in a row are the same height */
   --ratio-video: 16 / 9; /* news, events, webinars */
   --ratio-portrait: 1; /* a person */
+  --ratio-lying: 5 / 1; /* a device lying across a row (publications): the client's straight renders */
+  --grid-cols: 12; /* the page grid's columns, for parts laid on it (rows, a side heading, a banner) */
+  --card-side-cols: 8; /* a lying card on its own grid: the picture over its first three columns, the text over five */
+  --figure-card-h: calc(2 * var(--lead-media)); /* a key figure on its own card: room for the scale under the number */
+  --scale-h: var(--space-card-lg); /* the hairlines of a scale */
+  --picture-black: #000; /* the edge of a picture on its own black (news artwork): the frame takes it, no seam */
 
   /* ---- Radius (Seed): the smaller the element, the smaller the radius; no sharp corners. ---- */
   --radius-control: 8px; /* inputs, small notes */
@@ -236,6 +262,7 @@
   --surface-studio: var(--gradient-studio); /* behind a device render, in every theme */
   --on-studio: var(--rm-slate); /* text on the studio */
   --accent-text: var(--rm-blue); /* a coloured cue in text: «Explore →» on a card */
+  --hairline: color-mix(in srgb, var(--foreground) 16%, transparent); /* a line that reads on any ground: between rows on the sheet, the rest of a scale */
   --scrim-modal: color-mix(in srgb, var(--scrim) 72%, transparent); /* under a window: the page shows through, darkened */
   --scrim-viewer: color-mix(in srgb, var(--scrim) 94%, transparent); /* under a photo or video full screen */
 }
