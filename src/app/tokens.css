@@ -158,7 +158,8 @@
   --page-max: 1728px; /* content stops growing past 1920 */
   --grid-gap: clamp(16px, 2.2vw, 32px); /* 12 columns from 1024, 8 from 768, 4 below */
   --space-section: clamp(64px, 8.9vw, 128px); /* top and bottom of a section: 128 at 1440, 64 on a phone */
-  --space-section-head: clamp(48px, 6.7vw, 96px); /* section heading block to its content: 96 / 48 */
+  --space-section-head: clamp(48px, 6.7vw, 96px); /* air of a tall block (fill), the footer and a banner: 96 / 48 */
+  --space-head: clamp(40px, 4.45vw, 64px); /* a block's heading to its content: half the section gap, 64 / 40 */
   --space-card: 24px; /* inside a panel or large card */
   --space-card-sm: 12px; /* inside a compact card */
   --gap-cards: 32px; /* between cards: wider than the padding inside them (--space-card) — outside more than inside; not clamped */
