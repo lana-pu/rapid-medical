@@ -214,6 +214,17 @@
   --radius-panel: 32px; /* big panels, photos, video; the same on a phone */
   --radius-pill: 999px; /* buttons, menu, chips, badges */
 
+  /* ---- Header and footer (group 7, 2026-12-12) ---- */
+  --masthead-h: 76px; /* the header row: a 44 px control and 16 px above and below */
+  --masthead-h-sm: 64px; /* … on a phone */
+  --logo-h: 24px; /* the wordmark in the header and the footer */
+  --logo-h-sm: 19px; /* … in the header on a phone */
+  --menu-gap: round(nearest, clamp(16px, 2vw, 28px), 4px); /* between menu items: 28 at 1440, closer where the row is tight */
+  --blur-glass: 12px; /* the header over the page: what passes under it is blurred, not hidden */
+  --grid-footer: 1.4fr repeat(3, minmax(0, 1fr)); /* the brand column wider than the three link columns */
+  --grid-footer-sm: repeat(2, minmax(0, 1fr)); /* … two columns on a phone, the brand across both */
+  --logo-filter: none; /* the wordmark as drawn; on the dark field it turns light (below) */
+
   /* ---- Lines, focus, motion ---- */
   --line: 1px;
   --underline-offset: 4px; /* text link: gap between the words and the underline */
@@ -291,6 +302,8 @@
   --focus: var(--rm-aqua);
   --accent-text: var(--rm-aqua);
   --border-hover: var(--rm-aqua);
+  --surface-glass: color-mix(in srgb, var(--field-900) 62%, transparent); /* the header over the scenes: the page shows through, blurred */
+  --logo-filter: brightness(0) invert(1); /* the wordmark in one light colour */
   background-color: var(--background);
   color: var(--foreground);
 }
