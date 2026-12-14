@@ -260,6 +260,9 @@
   --delay-after-lines: 500ms; /* the rest of the copy waits for the title */
   --delay-enter: 300ms; /* when the page has loaded: the title starts */
   --delay-enter-after: 900ms; /* … and the rest follows */
+  --stagger-items: 90ms; /* the cards and rows of a block rising one after another as the block comes in */
+  --dur-count: 1600ms; /* a figure counting up to its value, its scale drawing itself in step */
+  --ease-count: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-spin: 800ms; /* one turn of the busy ring */
   --dur-spin-calm: 2400ms; /* the same with reduced motion */
 }
