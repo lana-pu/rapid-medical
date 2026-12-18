@@ -114,6 +114,14 @@
   --sheet-4: color-mix(in srgb, var(--studio-100) 40%, var(--studio-300));
   /* a light panel on the sheet (the banner): studio light, lit from its lower left corner */
   --surface-banner: radial-gradient(520px 360px at 0% 100%,rgb(255 255 255 / 0.700) 0.0%,rgb(252 254 254 / 0.690) 7.1%,rgb(249 253 254 / 0.661) 14.3%,rgb(246 251 253 / 0.615) 21.4%,rgb(244 250 252 / 0.555) 28.6%,rgb(237 248 251 / 0.487) 35.7%,rgb(230 245 249 / 0.413) 42.9%,rgb(223 242 247 / 0.339) 50.0%,rgb(216 239 245 / 0.267) 57.1%,rgb(208 235 243 / 0.202) 64.3%,rgb(198 231 240 / 0.145) 71.4%,rgb(187 226 237 / 0.096) 78.6%,rgb(177 221 233 / 0.056) 85.7%,rgb(167 216 230 / 0.024) 92.9%,rgb(157 211 227 / 0.000) 100.0%), linear-gradient(180deg, var(--studio-100), color-mix(in srgb, var(--studio-100) 70%, var(--studio-300)));
+  /* the banner of lines: the brand's gradient blue → aqua → green, a cool tint for some of the lines, the shade that
+     takes the whole a little under the pure colours */
+  --lines-1: var(--rm-blue);
+  --lines-2: var(--rm-aqua);
+  --lines-3: var(--rm-green);
+  --lines-cool: var(--dw-cyan);
+  --lines-shade: var(--field-900);
+  --lines-shade-base: 8%;
   /* a scale of hairlines (key figures): the brand's signal run, teal → aqua → green */
   --scale-1: var(--rm-teal);
   --scale-2: var(--rm-aqua);
@@ -249,6 +257,7 @@
   --dur-base: 400ms; /* panels, reveals */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --nudge: 4px; /* how far an arrow moves on hover */
+  --dur-drift: 26s; /* a quiet drift of a lit ground, one cycle (the banner of lines) */
   --dur-reveal: 700ms; /* copy coming in as a scene reaches it */
   --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
   --reveal-shift: 18px; /* … rising from this far below */
