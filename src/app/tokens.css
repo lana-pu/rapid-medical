@@ -230,8 +230,9 @@
   --logo-h-sm: 19px; /* … in the header on a phone */
   --menu-gap: round(nearest, clamp(16px, 2vw, 28px), 4px); /* between menu items: 28 at 1440, closer where the row is tight */
   --blur-glass: 12px; /* the header over the page: what passes under it is blurred, not hidden */
-  --grid-footer: 1.4fr repeat(3, minmax(0, 1fr)); /* the brand column wider than the three link columns */
-  --grid-footer-sm: repeat(2, minmax(0, 1fr)); /* … two columns on a phone, the brand across both */
+  --grid-footer: minmax(max-content, 1.4fr) repeat(3, minmax(max-content, 1fr)); /* the brand column wider than the three link columns; none narrower than its longest line */
+  --grid-footer-md: repeat(3, minmax(max-content, 1fr)); /* … on a tablet: the brand on its own line, the three under it */
+  --grid-footer-sm: max-content minmax(0, 1fr); /* … two columns on a phone, the brand across both; the first as wide as a phone number or the address, so none breaks */
   --logo-filter: none; /* the wordmark as drawn; on the dark field it turns light (below) */
 
   /* ---- Copy over a scene (.story, group 8, 2026-12-12) ---- */
@@ -257,6 +258,13 @@
   --dur-base: 400ms; /* panels, reveals */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --nudge: 4px; /* how far an arrow moves on hover */
+  --go-size: 32px; /* the round arrow of a card or a row that is a link: seen at rest, filled under the pointer */
+  --underline-rest: color-mix(in srgb, currentColor 40%, transparent); /* a text link at rest: a quiet line; the full line draws over it on hover */
+  --zoom: 1.04; /* the picture of a clickable card under the pointer */
+  --zoom-from: 1.12; /* … and where it settles from as the card comes in */
+  --advance: 12px; /* a device lying across a row moves on along its own axis under the pointer */
+  --press-scale-card: 0.99; /* a pressed card: large, so it gives less than a button */
+  --glow-drift: 12%; /* the light behind an object passes across it on the scroll: this part of its box to either side */
   --dur-drift: 26s; /* a quiet drift of a lit ground, one cycle (the banner of lines) */
   --dur-reveal: 700ms; /* copy coming in as a scene reaches it */
   --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
