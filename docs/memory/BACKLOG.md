@@ -5,6 +5,10 @@
 
 ## Сейчас
 
+- **Large vessel (US) в новом дизайне (2026-12-20).** Композиция C принята к показу, владелица смотрит
+  (https://claude.ai/artifact/FpzowyM7eqzzcLntvgCuGD). Дальше: проверить в Safari и на телефоне; после «да» — роли из
+  `roles-proposed.css` в `tokens.css`, остальные терапии из тех же блоков. Ждут Emily (№22): меню разделов, PDF инструкции,
+  исследования, ссылки 2–4 без цитат в тексте, адрес кейса Gupta. Сессия `sessions/2026-12-20-therapy-large-vessel-composition.md`.
 0. **Облегчённая сцена главной (2026-12-03).** Четыре версии — `sessions/2026-12-03-home-light-scene.md`. Главная доведена до v6.28
    (`flows/site-pages.md → Home v6`, откат — `refs/.../home5/_snap-v6.28`, сессии `sessions/2026-12-04-home-v6-procedure-hero.md`
    и `sessions/2026-12-04-home-type-scale.md`). **v6.24–v6.28 на обсуждении:** шкала шрифтов по Revolut и поля 5 % — после
