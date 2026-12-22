@@ -41,6 +41,7 @@
 
 | Дата | Задача | Файл |
 |---|---|---|
+| 2026-12-22 | Large vessel: правила раскладки (три раскладки, один фон картинок, эмблема открывает главу прибора); библиотека референсов сеток — 179 секций Mobbin в 30 группах | [2026-12-22-therapy-layout-rules-and-references.md](sessions/2026-12-22-therapy-layout-rules-and-references.md) |
 | 2026-12-20 | Large vessel (US) в новом дизайне: блоки терапии в библиотеке, страница из них; после разбора — композиция C (светлый рассказ, тёмная глава прибора), витрина обновлена | [2026-12-20-therapy-large-vessel-composition.md](sessions/2026-12-20-therapy-large-vessel-composition.md) |
 | 2026-12-20 | Главная v6.150: мозг распадается в два шага — сначала поверхность, потом сосуды со своими частицами; кадры мозга перерисованы, не опубликовано | [2026-12-20-home-brain-two-step-dissolve.md](sessions/2026-12-20-home-brain-two-step-dissolve.md) |
 | 2026-12-20 | Живая проба главной: фон как на Large vessel (`.field-light`), убраны лишние слои (старый фон `.bgl`, каше, дальние уровни свечения сцен); главная не изменена | [2026-12-20-home-trial-therapy-field.md](sessions/2026-12-20-home-trial-therapy-field.md) |

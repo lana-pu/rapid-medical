@@ -5,8 +5,9 @@
 
 ## Сейчас
 
-- **Large vessel (US) в новом дизайне (2026-12-20).** Композиция C принята к показу, владелица смотрит
-  (https://claude.ai/artifact/FpzowyM7eqzzcLntvgCuGD). Дальше: проверить в Safari и на телефоне; после «да» — роли из
+- **Large vessel (US) в новом дизайне (2026-12-20; правила раскладки 2026-12-22).** Страница пересобрана по трём раскладкам,
+  владелица смотрит (https://claude.ai/artifact/FpzowyM7eqzzcLntvgCuGD); **решение за ней:** ролик с тигром — эмблема в начале
+  тёмной главы или обратно в «Gain active control». Референсы сеток — https://claude.ai/artifact/QzpsWaAt1XFMwModdBCKyD. Дальше: проверить в Safari и на телефоне; после «да» — роли из
   `roles-proposed.css` в `tokens.css`, остальные терапии из тех же блоков. Ждут Emily (№22): меню разделов, PDF инструкции,
   исследования, ссылки 2–4 без цитат в тексте, адрес кейса Gupta. Сессия `sessions/2026-12-20-therapy-large-vessel-composition.md`.
 0. **Облегчённая сцена главной (2026-12-03).** Четыре версии — `sessions/2026-12-03-home-light-scene.md`. Главная доведена до v6.28
