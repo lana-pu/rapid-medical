@@ -249,6 +249,8 @@
   --kicker-rule: 40px; /* the line before a scene's label */
   --readout-w: calc(232px * var(--type-k)); /* the drawing of a scene readout */
   --readout-w-sm: 150px; /* … on a phone */
+  --readout-line-w: 320px; /* v6.154: a readout as a line scale (label and value over one thin line) */
+  --readout-line-gap: 12px; /* … from the label and value to the line */
   --text-halo: none; /* a soft dark ground behind text that stands on a picture; on the field below */
   --t-h1-fit: 565 clamp(calc(34.4px * var(--type-k)), calc((100vw - 2 * var(--page-gutter)) * 0.0706 * var(--type-k)), calc(52.5px * var(--type-k))) / 1 var(--font-display); /* the first-screen title on a tablet: its longest line fills the column */
   --t-h1-fit-sm: 565 clamp(calc(34.4px * var(--type-k)), calc((100vw - 2 * var(--page-gutter)) * 0.107 * var(--type-k)), calc(53.5px * var(--type-k))) / 1 var(--font-display); /* … on a phone */
