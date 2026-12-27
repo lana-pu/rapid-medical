@@ -171,7 +171,7 @@
      variable Montserrat 565, 4% under Revolut's sizes; the base ladder (×1) times one factor --type-k. The factor changes
      sizes only — weight, em tracking and unitless line heights stay, so the scale grows proportionally. */
   --type-k: 1.125;
-  --t-h1: 565 clamp(calc(34px * var(--type-k)), calc(5.75vw * var(--type-k)), calc(84px * var(--type-k))) / 1 var(--font-display);
+  --t-h1: 565 clamp(calc(34px * var(--type-k)), calc(5vw * var(--type-k)), calc(72px * var(--type-k))) / 1 var(--font-display); /* 84 → 72 (owner, 2026-12-27) */
   --t-h2: 565 clamp(calc(31px * var(--type-k)), calc(3.45vw * var(--type-k)), calc(50px * var(--type-k))) / 1 var(--font-display);
   --t-title: 565 clamp(calc(26.5px * var(--type-k)), calc(2.65vw * var(--type-k)), calc(38px * var(--type-k))) / 1.2 var(--font-display);
   --t-h3: 565 clamp(calc(19px * var(--type-k)), calc(1.6vw * var(--type-k)), calc(23px * var(--type-k))) / 1.167 var(--font-display);
