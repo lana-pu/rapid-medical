@@ -256,7 +256,7 @@
   --width-hero-portrait: 640px; /* … on a portrait tablet */
   --width-hero-lead: 520px; /* the first screen's lead */
   --width-story-lead: 470px; /* a scene's lead and text: shorter lines than a block's lead over a moving picture */
-  --width-statement: 540px; /* a statement set narrower so it breaks into three lines */
+  --width-statement: min(540px, 10em); /* a statement set narrower so it breaks into three lines, at any size of the title */
   --kicker-rule: 40px; /* the line before a scene's label */
   --readout-w: calc(232px * var(--type-k)); /* the drawing of a scene readout */
   --readout-w-sm: 150px; /* … on a phone */
