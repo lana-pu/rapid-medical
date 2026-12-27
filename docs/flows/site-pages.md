@@ -471,6 +471,8 @@ Revolut замерен на живом сайте (главная и Business, 1
 - `home5/calm_v6171.py`; кадры ves (прокрутка и цикл покоя) перерисованы, худший PSNR 41,1. Проверено (M1, Chrome, с диска): 1440×900 (кадры), 390×844 и 820×1180 (живая сцена) — ошибок нет. Не проверено: Safari, Firefox, настоящий телефон, «Generative Brain».
 - Не опубликовано. Артефакту нужны `index.html`, `index-gb-tokens.html`, `scenes/frames.html`, `scenes/ves/scene.html`, `scenes/film/ves/`. Откат: `vessels/index.v6170.html`, `build_scenes.pre-v6171.py`, `scenes/frames.pre-v6171.html`, `film-frames/render.pre-v6171.mjs`; кадры — `film-frames/data/*.pre-v6171.*` → `pack.py ves`.
 
+**v6.173 — заголовок снова «Expand what’s possible in neurovascular therapy» (2026-12-27).** Владелица: проба v6.172 не подошла, вернуть «Expand what’s possible». Вид — как в v6.170 (`.ln.join` возвращён). Согласовывать с Emily нечего. Проверено на тех же десяти размерах, ошибок нет.
+
 **v6.172 — заголовок первого экрана короче, проба (2026-12-27).** Владелица: «сократить заголовок хотя бы на одно слово» → «попробуем expand possible, но градиент должен стоять на другом слове».
 - «Expand possible / in neurovascular / therapy.», три строки на всех экранах; градиент — на «neurovascular», самой длинной строке. Правило `.ln.join` (v6.170) больше не нужно и снято.
 - **Текст клиента — на согласование с Emily:** на сайте «Expand what’s possible in neurovascular therapy»; слоган «Expand what’s possible» в подвале не тронут, с заголовком теперь расходится. Запасной вариант — слоган целиком и строка «Neurovascular therapy» над ним.
