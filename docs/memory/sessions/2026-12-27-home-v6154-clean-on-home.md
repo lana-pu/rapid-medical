@@ -29,3 +29,13 @@ M1, Chrome, Metal: живые сцены против пробы 1440×900 (фо
 `vessels/index.v6153.html`, `src/*.pre-v6154.html`, `build_scenes.pre-v6154.py`, `build7.pre-v6154.py`,
 `grade_v6129.pre-v6154.py`, `scenes/frames.pre-v6154.html`, `scenes/film.pre-v6154/`, `scenes/stent.pre-v6154/`,
 `film-frames/data/*.pre-v6154.*`, `film-frames|stent-frames/render.pre-v6154.mjs`. Артефакт до этого — `1797711521-de83` (v6.149).
+
+## Находки
+- Модули цепочки `build7.py` могут повторять значения токенов на `:root` и перебивать `tokens.css` (так было с
+  `grade_v6129.py`). При смене токена главной — искать его значения по всем модулям, а не только в `tokens.css`.
+- У узоров со временем в сцене мозга период должен делить цикл покоя готовых кадров (10 с), иначе в кадрах шов.
+
+## Связанное
+- Предыдущие сессии: `2026-12-19-home-cleaner-live-trial.md`, `2026-12-20-home-trial-therapy-field.md`,
+  `2026-12-27-home-vessels-become-ridges.md` (соседняя: распад мозга v6.150–v6.153).
+- Коммиты: `73890b7d`, `1c747859` (DESIGN.md, токены), `eecb4b5a`, `66ed2e5c` (журнал, память).
