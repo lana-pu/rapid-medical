@@ -63,7 +63,6 @@
   --focus: var(--rm-blue);
   /* controls (group 1, 2026-12-05); --product, --product-2 and --state-* are computed per theme, see below */
   --product-foreground: var(--field-900); /* text on a product gradient */
-  --text-signal: var(--gradient-signal); /* words set in the signal gradient (.sig): the brand's line in a heading or a value */
   --border-hover: var(--rm-teal); /* the line of a control on hover */
   --highlight: var(--ink-100); /* light added into a fill on hover, instead of a shadow (soft-light) */
   --highlight-strength: 0.3;
@@ -88,6 +87,8 @@
   --gradient-brand: linear-gradient(90deg, var(--rm-green), var(--rm-aqua) 50%, var(--rm-blue));
   /* same start, lighter brand blue at the end: words in headings, primary button, thin accents */
   --gradient-signal: linear-gradient(90deg, var(--rm-green), var(--rm-aqua) 55%, var(--dw-cyan));
+  /* the same words on light: the same run of colour, darker; brand colours mixed in pairs to hold 4.5:1 on the light grounds */
+  --gradient-signal-light: linear-gradient(90deg, color-mix(in srgb, var(--rm-green-mid) 35%, var(--rm-green-deep)), color-mix(in srgb, var(--rm-teal) 42%, var(--rm-blue)) 55%, var(--rm-blue));
   --gradient-studio: radial-gradient(70% 70% at 50% 45%, var(--studio-100) 0%, var(--studio-300) 55%, var(--studio-500) 100%); /* a softbox behind a render */
   /* product gradients: two colours, highlight on the left (guideline pp. 20, 24, 27, 31) */
   --gradient-tigertriever: linear-gradient(90deg, var(--tt-amber), var(--tt-orange));
@@ -334,6 +335,7 @@
   --surface-hover: color-mix(in srgb, var(--foreground) 6%, var(--surface)); /* a filled card under the pointer */
   --surface-studio: var(--gradient-studio); /* behind a device render, in every theme */
   --on-studio: var(--rm-slate); /* text on the studio */
+  --text-signal: var(--gradient-signal-light); /* words set in the signal gradient (.sig): the brand's line in a heading or a value */
   --accent-text: var(--rm-blue); /* a coloured cue in text: «Explore →» on a card */
   --hairline: color-mix(in srgb, var(--foreground) 16%, transparent); /* a line that reads on any ground: between rows on the sheet, the rest of a scale */
   --scrim-modal: color-mix(in srgb, var(--scrim) 72%, transparent); /* under a window: the page shows through, darkened */
@@ -363,6 +365,7 @@
   --danger: var(--field-red);
   --focus: var(--rm-aqua);
   --accent-text: var(--rm-aqua);
+  --text-signal: var(--gradient-signal);
   --border-hover: var(--rm-aqua);
   --surface-glass: color-mix(in srgb, var(--field-900) 62%, transparent); /* the header over the scenes: the page shows through, blurred */
   --logo-filter: brightness(0) invert(1); /* the wordmark in one light colour */
