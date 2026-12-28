@@ -245,6 +245,7 @@
   --logo-h: 24px; /* the wordmark in the header and the footer */
   --logo-h-sm: 19px; /* … in the header on a phone */
   --menu-gap: round(nearest, clamp(16px, 2vw, 28px), 4px); /* between menu items: 28 at 1440, closer where the row is tight */
+  --glass-dense: 95%; /* the header over ordinary blocks: the opacity of its glass, so pictures under it do not grey it */
   --blur-glass: 12px; /* the header over the page: what passes under it is blurred, not hidden */
   --grid-footer: minmax(max-content, 1.4fr) repeat(3, minmax(max-content, 1fr)); /* the brand column wider than the three link columns; none narrower than its longest line */
   --grid-footer-md: repeat(3, minmax(max-content, 1fr)); /* … on a tablet: the brand on its own line, the three under it */
