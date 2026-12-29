@@ -163,7 +163,7 @@
   /* grain over the page (.grain-over): light and dark specks in equal parts, about a device pixel each. It lies on top of the light, the
      scenes and the blur, so it hides the steps of soft gradients that --grain, under them, cannot reach */
   --grain-over: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='40 0 0 0 -19.5  40 0 0 0 -19.5  40 0 0 0 -19.5  0 2.4 0 0 -.7'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-over-strength: .03;
+  --grain-over-strength: .06;
 
   /* ---- Type (Revolut scale on the brand faces). The --font-* families come from src/app/fonts.ts. ---- */
   --font-display: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
