@@ -160,6 +160,10 @@
   --scene-cache-out: 92%;
   --scene-bg-saturation: 1;
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78  0 0 0 0 .86  0 0 0 0 .9  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* grain over the page (.grain-over): light and dark specks in equal parts, about a device pixel each. It lies on top of the light, the
+     scenes and the blur, so it hides the steps of soft gradients that --grain, under them, cannot reach */
+  --grain-over: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.7' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='40 0 0 0 -19.5  40 0 0 0 -19.5  40 0 0 0 -19.5  0 2.4 0 0 -.7'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-over-strength: .03;
 
   /* ---- Type (Revolut scale on the brand faces). The --font-* families come from src/app/fonts.ts. ---- */
   --font-display: var(--font-montserrat), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -416,6 +420,8 @@
 @keyframes field-drift { to { --field-dx: 1300px; } }
 @keyframes field-scroll { to { --field-sp: 1; } }
 @layer components {
+  /* one per page, the last thing in <body>: over everything but the loading screen and dialogs; never catches the pointer */
+  .grain-over { position: fixed; inset: 0; z-index: 900; pointer-events: none; background: var(--grain-over) 0 0 / 256px 256px; opacity: var(--grain-over-strength); }
   .field-light {
     background-color: var(--field-900);
     background-image: var(--field-dust), var(--field-dust-far), var(--grain), var(--field-light);
