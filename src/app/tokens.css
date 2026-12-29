@@ -428,6 +428,8 @@
   .field-light {
     background-color: var(--field-900);
     background-image: var(--field-dust), var(--field-dust-far), var(--grain), var(--field-light);
+    /* dust is seen only in light: overlay brightens the lit places and leaves the dark ones alone (v6.193) */
+    background-blend-mode: overlay, overlay, normal, normal, normal, normal, normal;
     /* --field-light is four layers: each needs its own size, or the list starts over and the light comes out in tiles */
     background-size: 1300px 1300px, 900px 900px, 220px 220px, auto, auto, auto, auto;
     background-repeat: repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
