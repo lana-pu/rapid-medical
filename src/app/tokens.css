@@ -261,6 +261,8 @@
   --width-hero: 60%; /* the first screen's copy: the left of the page, the scene on the right */
   --width-hero-portrait: 640px; /* … on a portrait tablet */
   --width-hero-lead: 520px; /* the first screen's lead */
+  --story-aside: 54%; /* a scene's copy to the right of its object: how far its left edge stands from the usual one (v6.194) */
+  --story-aside-narrow: 59%; /* the same in a window up to 4:3, where the object takes more of the width */
   --width-story-lead: 470px; /* a scene's lead and text: shorter lines than a block's lead over a moving picture */
   --width-statement: min(540px, 10em); /* a statement set narrower so it breaks into three lines, at any size of the title */
   --kicker-rule: 40px; /* the line before a scene's label */
