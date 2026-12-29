@@ -183,6 +183,7 @@
   --t-h5: 565 calc(15px * var(--type-k)) / 1.375 var(--font-display);
   --t-num: 565 clamp(calc(53.5px * var(--type-k)), calc(5.75vw * var(--type-k)), calc(84px * var(--type-k))) / 1 var(--font-display);
   --t-lead: var(--t-h4); /* the lead-in is set as H4, as in Revolut */
+  --t-body-lg: 400 clamp(calc(18px * var(--type-k)), calc(1.4vw * var(--type-k)), calc(20px * var(--type-k))) / 1.45 var(--font-body); /* a paragraph beside a chart: a step above the chart's words (owner, 2026-12-29) */
   --t-body: 400 calc(17px * var(--type-k)) / 1.5 var(--font-body);
   --t-small: 400 calc(15px * var(--type-k)) / 1.533 var(--font-body);
   --t-button: 500 calc(16px * var(--type-k)) / 1 var(--font-sub); /* buttons and the menu */
@@ -489,6 +490,7 @@
   .t-h5 { font: var(--t-h5); letter-spacing: -0.01em; }
   .t-num { font: var(--t-num); letter-spacing: -0.03em; }
   .t-lead { font: var(--t-lead); letter-spacing: -0.015em; }
+  .t-body-lg { font: var(--t-body-lg); }
   .t-body { font: var(--t-body); }
   .t-small { font: var(--t-small); }
   .t-button { font: var(--t-button); }
