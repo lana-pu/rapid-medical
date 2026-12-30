@@ -350,6 +350,8 @@
   --selected-fg: var(--foreground);
   --control-border: var(--muted-2); /* a field's or checkbox's outline: the only sign of where to type, so 3:1 */
   --surface-hover: color-mix(in srgb, var(--foreground) 6%, var(--surface)); /* a filled card under the pointer */
+  --surface-lift: color-mix(in srgb, var(--foreground) 2.5%, var(--surface)); /* a therapy card: a breath lighter than --surface, under a bright picture */
+  --surface-lift-hover: color-mix(in srgb, var(--foreground) 8%, var(--surface)); /* the same card under the pointer */
   --surface-studio: var(--gradient-studio); /* behind a device render, in every theme */
   --on-studio: var(--rm-slate); /* text on the studio */
   --text-signal: var(--gradient-signal-light); /* words set in the signal gradient (.sig): the brand's line in a heading or a value */
