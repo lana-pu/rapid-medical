@@ -234,6 +234,9 @@
   --card-side-cols: 8; /* a lying card on its own grid: the picture over its first three columns, the text over five */
   --figure-card-h: calc(2 * var(--lead-media)); /* a key figure on its own card: room for the scale under the number */
   --scale-h: var(--space-card-lg); /* the hairlines of a scale */
+  --art-ratio: 4.9 / 1; /* the drawing under a key figure (.figure-art): a low band, air under it */
+  --art-min: calc(1.85 * var(--scale-h)); /* a narrow card: no lower than this */
+  --art-max: calc(3 * var(--scale-h)); /* a wide card: no higher than this */
   --picture-black: #000; /* the edge of a picture on its own black (news artwork): the frame takes it, no seam */
 
   /* ---- Radius (Seed): the smaller the element, the smaller the radius; no sharp corners. ---- */
